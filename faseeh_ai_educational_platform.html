@@ -40,6 +40,9 @@
         }
     </script>
     
+    <!-- Supabase Auth client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <!-- Canvas Confetti Library for Achievements -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
@@ -204,6 +207,9 @@
                     <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
                         <i class="fa-solid fa-trophy"></i> إنجازاتي
                     </button>
+                    <button onclick="navigateTo('account')" id="nav-account" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
+                        <i class="fa-solid fa-user-circle"></i> حسابي
+                    </button>
                 </nav>
 
                 <!-- Top Right Stats & Admin Button -->
@@ -249,6 +255,9 @@
             <button onclick="navigateTo('dashboard'); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-brand-emerald text-white font-semibold">
                 <i class="fa-solid fa-trophy ml-2"></i> لوحة الإنجازات
             </button>
+            <button onclick="navigateTo('account'); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-brand-emerald text-white font-semibold">
+                <i class="fa-solid fa-user-circle ml-2"></i> حساب الطالب
+            </button>
             <button onclick="openAdminModal(); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg bg-slate-800 text-slate-200 font-semibold">
                 <i class="fa-solid fa-gear ml-2"></i> لوحة التحكم الإدارية
             </button>
@@ -258,120 +267,93 @@
     <!-- MAIN CONTENT CONTAINER -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        <!-- 1. HOMEPAGE SECTION -->
+        <!-- 1. HOMEPAGE SECTION — redesigned; existing game logic and other sections untouched -->
         <section id="section-home" class="space-y-12">
-            <!-- Hero Banner -->
-            <div class="relative overflow-hidden rounded-3xl emerald-gradient text-white p-8 sm:p-12 shadow-2xl border-2 border-brand-gold/30">
-                <div class="absolute -left-10 -bottom-10 opacity-10 text-9xl text-white font-black select-none">فصيح</div>
-                <div class="relative z-10 max-w-3xl">
-                    <span class="inline-flex items-center gap-2 px-3 me-2 py-1 rounded-full text-xs font-extrabold gold-gradient text-brand-dark mb-4">
-                        <i class="fa-solid fa-sparkles"></i> المنهج المصري الحديث 2026
-                    </span>
-                    <h1 class="text-3xl sm:text-5xl font-black leading-tight mb-4">
-                        رحلتك الممتعة لتعلم <span class="text-brand-gold underline decoration-wavy underline-offset-8">اللغة العربية</span> بذكاء!
-                    </h1>
-                    <p class="text-emerald-100 text-base sm:text-lg mb-8 leading-relaxed">
-                        منصة تفاعلية مخصصة لطلاب الصف السادس الابتدائي. استكشف الوحدة الأولى (أطور ذاتي) والوحدة الثانية (أنا مسئول) حتى الصفحة 79 بشرح مبسط، ألعاب تفاعلية، ومعلم ذكاء اصطناعي خاص بك.
-                    </p>
-                    <div class="flex flex-wrap gap-4">
-                        <button onclick="navigateTo('units')" class="gold-gradient text-brand-dark font-extrabold px-8 py-4 rounded-2xl shadow-xl hover:shadow-2xl transform hover:-translate-y-1 transition text-lg flex items-center gap-3">
-                            <i class="fa-solid fa-play"></i> ابدأ التعلم الآن
-                        </button>
-                        <button onclick="navigateTo('teacher')" class="bg-white/10 backdrop-blur-md text-white font-bold px-6 py-4 rounded-2xl border border-white/20 hover:bg-white/20 transition flex items-center gap-2">
-                            <i class="fa-solid fa-comments"></i> تحدث مع "المعلم فصيح"
-                        </button>
+            <div class="relative overflow-hidden rounded-[2rem] emerald-gradient text-white p-7 sm:p-12 shadow-2xl border border-brand-gold/40">
+                <div class="absolute -left-16 -top-14 w-72 h-72 rounded-full border border-brand-gold/20"></div>
+                <div class="absolute -left-8 -top-8 w-52 h-52 rounded-full border border-brand-gold/20"></div>
+                <div class="absolute left-8 bottom-6 opacity-10 text-8xl sm:text-9xl font-black select-none">فصيح</div>
+                <div class="absolute right-0 top-0 h-full w-2 gold-gradient"></div>
+                <div class="relative z-10 grid lg:grid-cols-[1.25fr_.75fr] gap-10 items-center">
+                    <div class="max-w-3xl">
+                        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-extrabold gold-gradient text-brand-dark mb-5 shadow">
+                            <i class="fa-solid fa-sparkles"></i> عالم العربية — الصف السادس
+                        </span>
+                        <h1 class="text-4xl sm:text-6xl font-black leading-tight mb-5">
+                            لغتنا العربية...<br><span class="text-brand-gold">مغامرة تستحق أن تبدأ!</span>
+                        </h1>
+                        <p class="text-emerald-100 text-base sm:text-lg leading-loose mb-8 max-w-2xl">
+                            تعلّم، العب، تحدَّ نفسك، واكتشف جمال اللغة العربية في تجربة تفاعلية تجمع الدروس والألعاب والنحو والاختبارات في مكان واحد.
+                        </p>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="navigateTo('units')" class="gold-gradient text-brand-dark font-black px-7 py-4 rounded-2xl shadow-xl hover:-translate-y-1 transition flex items-center gap-3">
+                                <i class="fa-solid fa-rocket"></i> ابدأ رحلتك الآن
+                            </button>
+                            <button onclick="navigateTo('games')" class="bg-white/10 backdrop-blur text-white font-bold px-6 py-4 rounded-2xl border border-white/25 hover:bg-white/20 transition flex items-center gap-3">
+                                <i class="fa-solid fa-gamepad"></i> اكتشف الألعاب
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 max-w-lg lg:mr-auto">
+                        <div class="bg-white/10 border border-white/15 backdrop-blur rounded-2xl p-5 sm:p-6 transform lg:translate-y-3">
+                            <div class="text-3xl mb-3">🎮</div><div class="text-2xl font-black text-brand-gold">4 ألعاب</div><p class="text-xs text-emerald-100 mt-1">تحديات لغوية ممتعة</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 backdrop-blur rounded-2xl p-5 sm:p-6">
+                            <div class="text-3xl mb-3">📚</div><div class="text-2xl font-black text-brand-gold">دروس تفاعلية</div><p class="text-xs text-emerald-100 mt-1">تعلم خطوة بخطوة</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 backdrop-blur rounded-2xl p-5 sm:p-6 transform lg:translate-y-3">
+                            <div class="text-3xl mb-3">🏆</div><div class="text-2xl font-black text-brand-gold">إنجازات</div><p class="text-xs text-emerald-100 mt-1">تابع تقدمك ونتائجك</p>
+                        </div>
+                        <div class="bg-white/10 border border-white/15 backdrop-blur rounded-2xl p-5 sm:p-6">
+                            <div class="text-3xl mb-3">🤖</div><div class="text-2xl font-black text-brand-gold">المعلم فصيح</div><p class="text-xs text-emerald-100 mt-1">اسأل وتعلّم بذكاء</p>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Units Overview Cards -->
+
             <div>
-                <div class="flex items-center justify-between mb-6">
-                    <div>
-                        <h2 class="text-2xl sm:text-3xl font-black text-brand-dark">وحدات المنهج الدراسي</h2>
-                        <p class="text-slate-500 text-sm">مقرر الفصل الدراسي الأول - حتى ص 79</p>
-                    </div>
+                <div class="flex items-center justify-between gap-3 mb-6">
+                    <div><h2 class="text-2xl sm:text-3xl font-black text-brand-dark">اختر بوابتك إلى المعرفة</h2><p class="text-slate-500 text-sm mt-1">رحلتك تبدأ من أي مكان تحب</p></div>
+                    <span class="hidden sm:inline-flex bg-amber-50 text-amber-800 border border-amber-200 rounded-full px-3 py-1.5 text-xs font-bold">الفصل الدراسي الأول • ص 7–79</span>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <!-- Unit 1 Card -->
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-100 shadow-lg hover:shadow-xl transition relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 w-3 h-full bg-brand-emerald"></div>
-                        <div class="flex justify-between items-start mb-4">
-                            <span class="bg-emerald-50 text-brand-emerald text-xs font-bold px-3 py-1 rounded-full border border-emerald-200">
-                                الوحدة الأولى (ص 7 - ص 49)
-                            </span>
-                            <span class="text-xs text-slate-400 font-bold">4 دروس كاملة</span>
-                        </div>
-                        <h3 class="text-2xl font-black text-brand-dark mb-2 group-hover:text-brand-emerald transition">أُطَوِّرُ ذَاتِي</h3>
-                        <p class="text-slate-600 text-sm mb-6 leading-relaxed">
-                            تتضمن مهارات التخطيط، تقدير الوقت، اتخاذ القرار، والنص الشعري "إلى الشباب" لإبراهيم ناجي، مع قواعد النكرة والمعرفة والهمزة المتوسطة على الألف.
-                        </p>
-                        <div class="space-y-2 mb-6 text-xs text-slate-500 font-medium">
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-gold"></i> استماع: سمر تطور نفسها</div>
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-gold"></i> قراءة: كنز لا يقدر بثمن & اصنع قرارك</div>
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-gold"></i> شعر: إلى الشباب - إبراهيم ناجي</div>
-                        </div>
-                        <button onclick="openUnitLessons(1)" class="w-full py-3 bg-brand-emerald text-white rounded-xl font-bold hover:bg-brand-dark transition flex items-center justify-center gap-2">
-                            <span>عرض دروس الوحدة</span> <i class="fa-solid fa-arrow-left"></i>
-                        </button>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div onclick="navigateTo('units')" class="cursor-pointer bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition group">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-brand-emerald flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition"><i class="fa-solid fa-book-open"></i></div><h3 class="font-black text-brand-dark">الدروس</h3><p class="text-xs text-slate-500 mt-1">شرح ومفردات وتمارين</p>
                     </div>
-
-                    <!-- Unit 2 Card -->
-                    <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-amber-100 shadow-lg hover:shadow-xl transition relative overflow-hidden group">
-                        <div class="absolute top-0 right-0 w-3 h-full bg-brand-gold"></div>
-                        <div class="flex justify-between items-start mb-4">
-                            <span class="bg-amber-50 text-brand-goldlight text-xs font-bold px-3 py-1 rounded-full border border-amber-200">
-                                الوحدة الثانية (ص 53 - ص 79)
-                            </span>
-                            <span class="text-xs text-slate-400 font-bold">4 دروس كاملة</span>
-                        </div>
-                        <h3 class="text-2xl font-black text-brand-dark mb-2 group-hover:text-brand-goldlight transition">أَنَا مَسْؤُولٌ</h3>
-                        <p class="text-slate-600 text-sm mb-6 leading-relaxed">
-                            تتناول المسؤولية، قوة الكلمات، سر النجاح، ونص "بناة المجد"، مع قواعد الأسماء الخمسة، أنواع الخبر، والهمزة المتوسطة على الياء.
-                        </p>
-                        <div class="space-y-2 mb-6 text-xs text-slate-500 font-medium">
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-emerald"></i> استماع: من هم الناجحون؟</div>
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-emerald"></i> قراءة: قوة الكلمات & سر القوة والنجاح</div>
-                            <div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-emerald"></i> شعر: بناة المجد - عبد العزيز عتيق</div>
-                        </div>
-                        <button onclick="openUnitLessons(2)" class="w-full py-3 bg-brand-gold text-brand-dark font-extrabold rounded-xl hover:bg-brand-goldlight transition flex items-center justify-center gap-2">
-                            <span>عرض دروس الوحدة</span> <i class="fa-solid fa-arrow-left"></i>
-                        </button>
+                    <div onclick="navigateTo('grammar')" class="cursor-pointer bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition group">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition"><i class="fa-solid fa-feather-pointed"></i></div><h3 class="font-black text-brand-dark">عالم النحو</h3><p class="text-xs text-slate-500 mt-1">اكتشف أسرار القواعد</p>
+                    </div>
+                    <div onclick="navigateTo('games')" class="cursor-pointer bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition group">
+                        <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition"><i class="fa-solid fa-gamepad"></i></div><h3 class="font-black text-brand-dark">الألعاب</h3><p class="text-xs text-slate-500 mt-1">4 ألعاب وتحديات</p>
+                    </div>
+                    <div onclick="navigateTo('teacher')" class="cursor-pointer bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition group">
+                        <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition"><i class="fa-solid fa-robot"></i></div><h3 class="font-black text-brand-dark">المعلم فصيح</h3><p class="text-xs text-slate-500 mt-1">مساعدك في فهم العربية</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Interactive Features Highlights Grid -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-                <div onclick="navigateTo('grammar')" class="bg-white p-5 rounded-2xl border border-slate-200 text-center cursor-pointer hover:border-brand-emerald hover:shadow-lg transition">
-                    <div class="w-12 h-12 mx-auto mb-3 bg-emerald-100 rounded-2xl flex items-center justify-center text-brand-emerald text-xl">
-                        <i class="fa-solid fa-compass-drafting"></i>
+            <div>
+                <div class="flex items-center justify-between mb-6"><div><h2 class="text-2xl sm:text-3xl font-black text-brand-dark">رحلتك عبر الوحدات</h2><p class="text-slate-500 text-sm">اختر وحدة وابدأ استكشاف الدروس</p></div></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-100 shadow-lg hover:shadow-xl transition relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-2 h-full bg-brand-emerald"></div><div class="flex justify-between items-start mb-4"><span class="bg-emerald-50 text-brand-emerald text-xs font-bold px-3 py-1 rounded-full border border-emerald-200">الوحدة الأولى • ص 7–49</span><span class="text-xs text-slate-400 font-bold">4 دروس</span></div>
+                        <h3 class="text-2xl font-black text-brand-dark mb-2 group-hover:text-brand-emerald transition">أُطَوِّرُ ذَاتِي</h3><p class="text-slate-600 text-sm mb-5 leading-relaxed">مهارات التخطيط، تقدير الوقت، اتخاذ القرار، ونصوص الوحدة مع قواعد النكرة والمعرفة والهمزة المتوسطة.</p>
+                        <div class="space-y-2 mb-6 text-xs text-slate-500 font-medium"><div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-gold"></i> سمر تطور نفسها</div><div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-gold"></i> كنز لا يقدر بثمن • اصنع قرارك</div><div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-gold"></i> إلى الشباب</div></div>
+                        <button onclick="openUnitLessons(1)" class="w-full py-3 bg-brand-emerald text-white rounded-xl font-bold hover:bg-brand-dark transition flex items-center justify-center gap-2"><span>استكشف الوحدة</span><i class="fa-solid fa-arrow-left"></i></button>
                     </div>
-                    <h4 class="font-bold text-brand-dark mb-1">عالم النحو</h4>
-                    <p class="text-xs text-slate-500">الإعراب والقواعد المباشرة</p>
-                </div>
-                <div onclick="navigateTo('games')" class="bg-white p-5 rounded-2xl border border-slate-200 text-center cursor-pointer hover:border-brand-gold hover:shadow-lg transition">
-                    <div class="w-12 h-12 mx-auto mb-3 bg-amber-100 rounded-2xl flex items-center justify-center text-brand-goldlight text-xl">
-                        <i class="fa-solid fa-gamepad"></i>
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-amber-100 shadow-lg hover:shadow-xl transition relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-2 h-full bg-brand-gold"></div><div class="flex justify-between items-start mb-4"><span class="bg-amber-50 text-amber-800 text-xs font-bold px-3 py-1 rounded-full border border-amber-200">الوحدة الثانية • ص 53–79</span><span class="text-xs text-slate-400 font-bold">4 دروس</span></div>
+                        <h3 class="text-2xl font-black text-brand-dark mb-2 group-hover:text-brand-gold transition">أَنَا مَسْؤُولٌ</h3><p class="text-slate-600 text-sm mb-5 leading-relaxed">المسؤولية، قوة الكلمات، سر النجاح، وبناة المجد مع الأسماء الخمسة وأنواع الخبر والهمزة المتوسطة.</p>
+                        <div class="space-y-2 mb-6 text-xs text-slate-500 font-medium"><div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-emerald"></i> من هم الناجحون؟</div><div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-emerald"></i> قوة الكلمات • سر القوة والنجاح</div><div class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-brand-emerald"></i> بناة المجد</div></div>
+                        <button onclick="openUnitLessons(2)" class="w-full py-3 gold-gradient text-brand-dark font-extrabold rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2"><span>استكشف الوحدة</span><i class="fa-solid fa-arrow-left"></i></button>
                     </div>
-                    <h4 class="font-bold text-brand-dark mb-1">الألعاب التعليمية</h4>
-                    <p class="text-xs text-slate-500">تحديات ومسابقات شائقة</p>
                 </div>
-                <div onclick="navigateTo('exams')" class="bg-white p-5 rounded-2xl border border-slate-200 text-center cursor-pointer hover:border-indigo-500 hover:shadow-lg transition">
-                    <div class="w-12 h-12 mx-auto mb-3 bg-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600 text-xl">
-                        <i class="fa-solid fa-file-circle-check"></i>
-                    </div>
-                    <h4 class="font-bold text-brand-dark mb-1">بنك الاختبارات</h4>
-                    <p class="text-xs text-slate-500">تقييمات شاملة وتصحيح آلي</p>
-                </div>
-                <div onclick="navigateTo('dashboard')" class="bg-white p-5 rounded-2xl border border-slate-200 text-center cursor-pointer hover:border-purple-500 hover:shadow-lg transition">
-                    <div class="w-12 h-12 mx-auto mb-3 bg-purple-100 rounded-2xl flex items-center justify-center text-purple-600 text-xl">
-                        <i class="fa-solid fa-medal"></i>
-                    </div>
-                    <h4 class="font-bold text-brand-dark mb-1">لوحة الإنجازات</h4>
-                    <p class="text-xs text-slate-500">أوسمة وشهادات تقدير</p>
-                </div>
+            </div>
+
+            <div class="bg-brand-dark rounded-3xl p-6 sm:p-8 border border-brand-gold/30 text-white flex flex-col md:flex-row items-center justify-between gap-5 shadow-xl">
+                <div><h2 class="text-xl sm:text-2xl font-black text-brand-gold mb-2">جاهز لتحدي نفسك؟</h2><p class="text-emerald-100 text-sm">اختبر معلوماتك، اجمع الإنجازات، وتدرّب مع ألعاب فصيح التعليمية.</p></div>
+                <div class="flex flex-wrap gap-3"><button onclick="navigateTo('exams')" class="gold-gradient px-5 py-3 rounded-xl text-brand-dark font-black"><i class="fa-solid fa-file-pen ml-2"></i>جرّب اختبارًا</button><button onclick="navigateTo('games')" class="border border-white/25 bg-white/10 px-5 py-3 rounded-xl font-bold hover:bg-white/20 transition"><i class="fa-solid fa-gamepad ml-2"></i>العب الآن</button></div>
             </div>
         </section>
 
@@ -811,6 +793,67 @@
             </div>
         </section>
 
+        <!-- 8. STUDENT ACCOUNT: SIGN UP / LOGIN -->
+        <section id="section-account" class="hidden space-y-8 max-w-4xl mx-auto">
+            <div class="rounded-3xl overflow-hidden shadow-xl border border-emerald-100 bg-white">
+                <div class="bg-brand-dark text-white p-8 text-center">
+                    <div class="w-20 h-20 mx-auto rounded-3xl gold-gradient text-brand-dark flex items-center justify-center text-4xl shadow-lg mb-4">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <h2 class="text-3xl font-black">حسابك في فصيح AI</h2>
+                    <p class="text-emerald-100 mt-2">أنشئ حسابًا لحفظ ملفك الدراسي والدخول من جديد بأمان</p>
+                </div>
+
+                <div id="account-auth-panel" class="p-6 sm:p-10">
+                    <div class="flex gap-2 p-1 bg-slate-100 rounded-2xl mb-7">
+                        <button id="account-tab-login" onclick="setAccountMode('login')" class="flex-1 py-3 rounded-xl font-bold bg-brand-emerald text-white">تسجيل الدخول</button>
+                        <button id="account-tab-signup" onclick="setAccountMode('signup')" class="flex-1 py-3 rounded-xl font-bold text-slate-600">إنشاء حساب جديد</button>
+                    </div>
+
+                    <form id="account-auth-form" onsubmit="handleAccountAuth(event)" class="space-y-5">
+                        <div id="account-name-wrap" class="hidden">
+                            <label for="account-display-name" class="block text-sm font-bold text-slate-700 mb-2">الاسم الذي سيظهر داخل المنصة</label>
+                            <input id="account-display-name" type="text" maxlength="40" autocomplete="nickname" placeholder="مثال: آدم" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                        <div>
+                            <label for="account-email" class="block text-sm font-bold text-slate-700 mb-2">البريد الإلكتروني</label>
+                            <input id="account-email" type="email" required autocomplete="email" placeholder="student@example.com" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-600" dir="ltr">
+                        </div>
+                        <div>
+                            <label for="account-password" class="block text-sm font-bold text-slate-700 mb-2">كلمة المرور</label>
+                            <input id="account-password" type="password" required minlength="8" autocomplete="current-password" placeholder="8 أحرف على الأقل" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-600" dir="ltr">
+                        </div>
+                        <button id="account-submit-button" type="submit" class="w-full gold-gradient text-brand-dark font-black py-4 rounded-xl shadow-lg hover:-translate-y-0.5 transition">
+                            تسجيل الدخول
+                        </button>
+                    </form>
+                    <p id="account-auth-message" role="status" aria-live="polite" class="mt-5 text-sm text-center font-semibold text-slate-600"></p>
+                    <p class="text-xs text-slate-500 text-center mt-5 leading-relaxed">استخدم بريدًا إلكترونيًا يسمح لك ولي أمرك أو مدرستك باستخدامه. لا تستخدم كلمة مرور تستعملها في حسابات أخرى.</p>
+                </div>
+
+                <div id="account-signed-in-panel" class="hidden p-6 sm:p-10">
+                    <div class="text-center">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-brand-emerald flex items-center justify-center text-3xl mb-4">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <h3 class="text-2xl font-black text-brand-dark">أهلًا بك في فصيح!</h3>
+                        <p class="text-slate-600 mt-2">تم تسجيل الدخول إلى حسابك.</p>
+                    </div>
+                    <div class="mt-7 bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                        <p class="text-sm text-slate-500">اسم الطالب</p>
+                        <p id="account-profile-name" class="font-black text-xl text-brand-dark">طالب فصيح</p>
+                        <p class="text-sm text-slate-500">البريد الإلكتروني</p>
+                        <p id="account-profile-email" class="font-semibold text-slate-800 break-all" dir="ltr"></p>
+                        <p id="account-profile-grade" class="text-sm font-bold text-brand-emerald">الصف السادس الابتدائي</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 mt-6">
+                        <button onclick="navigateTo('dashboard')" class="flex-1 bg-brand-emerald text-white font-bold py-3 rounded-xl">عرض إنجازاتي</button>
+                        <button onclick="signOutFaseeh()" class="flex-1 border border-red-200 text-red-700 font-bold py-3 rounded-xl hover:bg-red-50">تسجيل الخروج</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
 
     <!-- ADMIN CMS MODAL -->
@@ -908,6 +951,224 @@
 
     <!-- LOGIC & APPLICATION SCRIPT -->
     <script>
+        /* ==========================================================================
+           FASEEH AI - STUDENT ACCOUNTS (SUPABASE AUTH)
+           IMPORTANT: Add your Supabase Project URL and publishable/anon key below.
+           Never put a service_role or secret key in browser code.
+           ========================================================================== */
+        const FASEEH_SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+        const FASEEH_SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+        let faseehSupabase = null;
+        let faseehAccountMode = "login";
+        let faseehCurrentUser = null;
+
+        function initFaseehSupabase() {
+            if (!window.supabase || !FASEEH_SUPABASE_URL.startsWith("https://") ||
+                FASEEH_SUPABASE_ANON_KEY.startsWith("PASTE_")) {
+                console.warn("Faseeh accounts need Supabase URL and publishable key.");
+                return false;
+            }
+            if (!faseehSupabase) {
+                faseehSupabase = window.supabase.createClient(
+                    FASEEH_SUPABASE_URL,
+                    FASEEH_SUPABASE_ANON_KEY
+                );
+            }
+            return true;
+        }
+
+        function setAccountMode(mode) {
+            faseehAccountMode = mode === "signup" ? "signup" : "login";
+            const signup = faseehAccountMode === "signup";
+            document.getElementById("account-name-wrap")?.classList.toggle("hidden", !signup);
+            document.getElementById("account-display-name").required = signup;
+            document.getElementById("account-password").autocomplete = signup ? "new-password" : "current-password";
+            const loginTab = document.getElementById("account-tab-login");
+            const signupTab = document.getElementById("account-tab-signup");
+            loginTab.className = signup
+                ? "flex-1 py-3 rounded-xl font-bold text-slate-600"
+                : "flex-1 py-3 rounded-xl font-bold bg-brand-emerald text-white";
+            signupTab.className = signup
+                ? "flex-1 py-3 rounded-xl font-bold bg-brand-emerald text-white"
+                : "flex-1 py-3 rounded-xl font-bold text-slate-600";
+            document.getElementById("account-submit-button").textContent =
+                signup ? "إنشاء حساب" : "تسجيل الدخول";
+            setAccountMessage("");
+        }
+
+        function setAccountMessage(message, isError = false) {
+            const el = document.getElementById("account-auth-message");
+            if (!el) return;
+            el.textContent = message;
+            el.className = "mt-5 text-sm text-center font-semibold " +
+                (isError ? "text-red-600" : "text-emerald-700");
+        }
+
+        async function ensureStudentProfile(user, preferredName) {
+            if (!user || !faseehSupabase) return null;
+            const name = (preferredName ||
+                user.user_metadata?.display_name ||
+                user.email?.split("@")[0] || "Student").trim().slice(0, 40);
+
+            const { data: existing, error: readError } = await faseehSupabase
+                .from("student_profiles")
+                .select("id, display_name, grade, xp, level")
+                .eq("id", user.id)
+                .maybeSingle();
+
+            if (readError) throw readError;
+            if (existing) return existing;
+
+            const { data: created, error: insertError } = await faseehSupabase
+                .from("student_profiles")
+                .insert({
+                    id: user.id,
+                    display_name: name || "Student",
+                    grade: "Grade 6",
+                    xp: 0,
+                    level: 1
+                })
+                .select("id, display_name, grade, xp, level")
+                .single();
+
+            if (insertError) {
+                // A sign-in event and the form handler can run together; recover from that race.
+                if (insertError.code === "23505") {
+                    const { data: racedProfile, error: racedReadError } = await faseehSupabase
+                        .from("student_profiles")
+                        .select("id, display_name, grade, xp, level")
+                        .eq("id", user.id)
+                        .single();
+                    if (racedReadError) throw racedReadError;
+                    return racedProfile;
+                }
+                throw insertError;
+            }
+            return created;
+        }
+
+        function showSignedInAccount(user, profile) {
+            faseehCurrentUser = user;
+            document.getElementById("account-auth-panel")?.classList.add("hidden");
+            document.getElementById("account-signed-in-panel")?.classList.remove("hidden");
+            document.getElementById("account-profile-name").textContent =
+                profile?.display_name || user.user_metadata?.display_name || "طالب فصيح";
+            document.getElementById("account-profile-email").textContent = user.email || "";
+            document.getElementById("account-profile-grade").textContent =
+                profile?.grade === "Grade 6" ? "الصف السادس الابتدائي" : (profile?.grade || "الصف السادس الابتدائي");
+            const dashName = document.getElementById("dash-student-name");
+            if (dashName) dashName.textContent = profile?.display_name || "البطل الفصيح";
+            const navAccount = document.getElementById("nav-account");
+            if (navAccount) navAccount.innerHTML = '<i class="fa-solid fa-user-check"></i> حسابي';
+        }
+
+        function showSignedOutAccount() {
+            faseehCurrentUser = null;
+            document.getElementById("account-signed-in-panel")?.classList.add("hidden");
+            document.getElementById("account-auth-panel")?.classList.remove("hidden");
+            const navAccount = document.getElementById("nav-account");
+            if (navAccount) navAccount.innerHTML = '<i class="fa-solid fa-user-circle"></i> حسابي';
+        }
+
+        async function refreshFaseehSession() {
+            if (!initFaseehSupabase()) return;
+            const { data, error } = await faseehSupabase.auth.getSession();
+            if (error) {
+                console.error("Could not read Faseeh session:", error);
+                return;
+            }
+            if (data.session?.user) {
+                try {
+                    const profile = await ensureStudentProfile(data.session.user);
+                    showSignedInAccount(data.session.user, profile);
+                } catch (err) {
+                    console.error("Profile loading failed:", err);
+                    setAccountMessage("تم تسجيل الدخول، لكن تعذر تحميل ملف الطالب. راجع إعدادات قاعدة البيانات.", true);
+                }
+            } else {
+                showSignedOutAccount();
+            }
+
+            faseehSupabase.auth.onAuthStateChange((_event, session) => {
+                if (session?.user) {
+                    setTimeout(async () => {
+                        try {
+                            const profile = await ensureStudentProfile(session.user);
+                            showSignedInAccount(session.user, profile);
+                        } catch (err) {
+                            console.error("Profile sync failed:", err);
+                        }
+                    }, 0);
+                } else {
+                    showSignedOutAccount();
+                }
+            });
+        }
+
+        async function handleAccountAuth(event) {
+            event.preventDefault();
+            if (!initFaseehSupabase()) {
+                setAccountMessage("أضف رابط مشروع Supabase والمفتاح العام في أعلى كود الموقع أولًا.", true);
+                return;
+            }
+
+            const email = document.getElementById("account-email").value.trim();
+            const password = document.getElementById("account-password").value;
+            const displayName = document.getElementById("account-display-name").value.trim();
+            const button = document.getElementById("account-submit-button");
+            button.disabled = true;
+            button.textContent = "جارٍ الاتصال...";
+
+            try {
+                if (faseehAccountMode === "signup") {
+                    if (!displayName) throw new Error("اكتب الاسم الذي سيظهر داخل المنصة.");
+                    const { data, error } = await faseehSupabase.auth.signUp({
+                        email,
+                        password,
+                        options: {
+                            data: { display_name: displayName },
+                            emailRedirectTo: window.location.origin
+                        }
+                    });
+                    if (error) throw error;
+
+                    if (data.session?.user) {
+                        const profile = await ensureStudentProfile(data.session.user, displayName);
+                        showSignedInAccount(data.session.user, profile);
+                        setAccountMessage("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
+                    } else {
+                        setAccountMode("login");
+                        setAccountMessage("تم إنشاء الحساب. افتح رسالة التأكيد في بريدك الإلكتروني، ثم ارجع إلى الموقع وسجّل الدخول.");
+                    }
+                } else {
+                    const { data, error } = await faseehSupabase.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    const profile = await ensureStudentProfile(data.user);
+                    showSignedInAccount(data.user, profile);
+                    setAccountMessage("تم تسجيل الدخول بنجاح.");
+                }
+            } catch (err) {
+                console.error("Faseeh account error:", err);
+                const message = err?.message || "حدث خطأ غير متوقع. حاول مرة أخرى.";
+                setAccountMessage(message, true);
+            } finally {
+                button.disabled = false;
+                button.textContent = faseehAccountMode === "signup" ? "إنشاء حساب" : "تسجيل الدخول";
+            }
+        }
+
+        async function signOutFaseeh() {
+            if (!faseehSupabase) return;
+            const { error } = await faseehSupabase.auth.signOut();
+            if (error) {
+                setAccountMessage(error.message, true);
+                return;
+            }
+            showSignedOutAccount();
+            setAccountMode("login");
+            setAccountMessage("تم تسجيل الخروج.");
+        }
+
         /* ==========================================================================
            1. CURRICULUM DATABASE (TEXTBOOK PAGES 1 TO 79 STRICTLY BASED)
            ========================================================================== */
@@ -1243,7 +1504,7 @@
             }
 
             state.currentSection = sectionId;
-            const sections = ['home', 'units', 'lesson-viewer', 'grammar', 'teacher', 'games', 'exams', 'dashboard'];
+            const sections = ['home', 'units', 'lesson-viewer', 'grammar', 'teacher', 'games', 'exams', 'dashboard', 'account'];
             sections.forEach(s => {
                 const el = document.getElementById(`section-${s}`);
                 if (el) el.classList.add('hidden');

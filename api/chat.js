@@ -1,3 +1,7 @@
+const FASEEH_SUPABASE_URL = "https://ntkvnxdbxlcmhzxqtnvv.supabase.co";
+const FASEEH_SUPABASE_ANON_KEY = "sb_publishable_kN16eaf4nqPPxJCUhFz4ag_Hc9u6fwC";
+
+
 
 
 const GROQ_ENDPOINT =
