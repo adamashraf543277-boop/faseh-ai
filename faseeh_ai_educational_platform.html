@@ -869,6 +869,35 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><p class="text-xs text-slate-500 font-bold">الشارات المكتسبة</p><p id="profile-badges-count" class="text-3xl font-black text-brand-dark mt-2">0</p></div>
             </div>
 
+            <!-- DAILY LEARNING STREAK -->
+            <div class="bg-white rounded-3xl border border-orange-200 p-6 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-xl font-black text-brand-dark">🔥 سلسلة التعلّم اليومية</h3>
+                        <p class="text-sm text-slate-500 mt-1">سجّل نشاطًا تعليميًا كل يوم لتحافظ على سلسلتك</p>
+                    </div>
+                    <div class="rounded-2xl bg-orange-50 border border-orange-200 px-5 py-3 text-center">
+                        <p class="text-xs font-bold text-orange-700">سلسلتك الحالية</p>
+                        <p class="text-3xl font-black text-orange-600"><span id="profile-current-streak">0</span> 🔥</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500 font-bold">أطول سلسلة</p>
+                        <p class="text-2xl font-black text-brand-dark mt-1"><span id="profile-longest-streak">0</span> يوم</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 p-4">
+                        <p class="text-xs text-slate-500 font-bold">أيام التعلّم المسجلة</p>
+                        <p class="text-2xl font-black text-brand-dark mt-1"><span id="profile-active-days">0</span> يوم</p>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-sm font-black text-brand-dark mb-3">آخر 7 أيام</p>
+                    <div id="profile-streak-week" class="grid grid-cols-7 gap-2"></div>
+                </div>
+                <p id="profile-streak-message" class="text-xs text-slate-500" role="status">سجّل الدخول وابدأ نشاطًا تعليميًا لتسجيل أول يوم.</p>
+            </div>
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
                     <h3 class="text-xl font-black text-brand-dark">⚙️ تعديل الملف الشخصي</h3>
@@ -1092,6 +1121,8 @@
         let faseehSelectedAvatar = '🎓';
         let faseehLeaderboardLoading = false;
         let faseehXpSyncQueue = Promise.resolve();
+        let faseehStreak = { lastDate: null, current: 0, longest: 0, days: [] };
+        let faseehStreakSyncQueue = Promise.resolve();
 
         function initFaseehSupabase() {
             if (!window.supabase || !FASEEH_SUPABASE_URL.startsWith("https://") ||
@@ -1143,7 +1174,7 @@
 
             const { data: existing, error: readError } = await faseehSupabase
                 .from("student_profiles")
-                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges")
+                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days")
                 .eq("id", user.id)
                 .maybeSingle();
 
@@ -1160,9 +1191,13 @@
                     level: 1,
                     avatar_emoji: "🎓",
                     completed_lessons: [],
-                    earned_badges: []
+                    earned_badges: [],
+                    last_activity_date: null,
+                    current_streak: 0,
+                    longest_streak: 0,
+                    activity_days: []
                 })
-                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges")
+                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days")
                 .single();
 
             if (insertError) {
@@ -1170,7 +1205,7 @@
                 if (insertError.code === "23505") {
                     const { data: racedProfile, error: racedReadError } = await faseehSupabase
                         .from("student_profiles")
-                        .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges")
+                        .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days")
                         .eq("id", user.id)
                         .single();
                     if (racedReadError) throw racedReadError;
@@ -1185,6 +1220,12 @@
             faseehCurrentUser = user;
             faseehCurrentProfile = profile || null;
             faseehSelectedAvatar = profile?.avatar_emoji || "🎓";
+            faseehStreak = {
+                lastDate: profile?.last_activity_date || null,
+                current: Math.max(0, Number(profile?.current_streak) || 0),
+                longest: Math.max(0, Number(profile?.longest_streak) || 0),
+                days: Array.isArray(profile?.activity_days) ? profile.activity_days : []
+            };
             if (profile && Array.isArray(profile.completed_lessons)) {
                 state.completedLessons = Array.from(new Set([...(state.completedLessons || []), ...profile.completed_lessons]));
             }
@@ -1595,7 +1636,11 @@
                 { id: 'b3', title: 'ملك المفردات', icon: '🧠', desc: 'حفظ بطاقات معاني الكلمات', earned: false },
                 { id: 'b4', title: 'بطل الإملاء', icon: '✍️', desc: 'إتقان قواعد الهمزة المتوسطة', earned: false },
                 { id: 'b5', title: 'متفوق الوحدة 1', icon: '🥇', desc: 'اجتياز اختبار الوحدة الأولى', earned: false },
-                { id: 'b6', title: 'متفوق الوحدة 2', icon: '👑', desc: 'اجتياز اختبار الوحدة الثانية', earned: false }
+                { id: 'b6', title: 'متفوق الوحدة 2', icon: '👑', desc: 'اجتياز اختبار الوحدة الثانية', earned: false },
+                { id: 'b7', title: 'نادي 100 XP', icon: '⚡', desc: 'جمع 100 نقطة خبرة', earned: false },
+                { id: 'b8', title: 'نادي 500 XP', icon: '💎', desc: 'جمع 500 نقطة خبرة', earned: false },
+                { id: 'b9', title: 'مواظب 3 أيام', icon: '🔥', desc: 'التعلّم 3 أيام متتالية', earned: false },
+                { id: 'b10', title: 'أسطورة المواظبة', icon: '🌟', desc: 'التعلّم 7 أيام متتالية', earned: false }
             ],
             chatHistory: [],
             isAudioPlaying: false,
@@ -2753,6 +2798,8 @@ restoreFaseehHistory();
             state.userXP += safeAmount;
             updateUserXP(0);
             saveStateToStorage();
+            checkXpMilestoneBadges();
+            if (faseehCurrentUser) recordFaseehLearningDay();
 
             if (faseehCurrentUser && initFaseehSupabase()) {
                 faseehXpSyncQueue = faseehXpSyncQueue.then(async () => {
@@ -2906,6 +2953,102 @@ restoreFaseehHistory();
             });
         }
 
+        function faseehLocalDateKey(date = new Date()) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, "0");
+            const day = String(date.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function dateKeyOffset(dateKey, offsetDays) {
+            const [year, month, day] = dateKey.split("-").map(Number);
+            const date = new Date(year, month - 1, day);
+            date.setDate(date.getDate() + offsetDays);
+            return faseehLocalDateKey(date);
+        }
+
+        function recordFaseehLearningDay() {
+            if (!faseehCurrentUser || !initFaseehSupabase()) return;
+            const today = faseehLocalDateKey();
+            if (faseehStreak.lastDate === today) {
+                renderFaseehStreak();
+                return;
+            }
+
+            const yesterday = dateKeyOffset(today, -1);
+            const nextCurrent = faseehStreak.lastDate === yesterday ? faseehStreak.current + 1 : 1;
+            const days = Array.from(new Set([...(faseehStreak.days || []), today])).sort().slice(-60);
+            faseehStreak = {
+                lastDate: today,
+                current: nextCurrent,
+                longest: Math.max(faseehStreak.longest || 0, nextCurrent),
+                days
+            };
+            renderFaseehStreak();
+            if (nextCurrent >= 3) checkBadgeEarned("b9");
+            if (nextCurrent >= 7) checkBadgeEarned("b10");
+
+            faseehStreakSyncQueue = faseehStreakSyncQueue.then(async () => {
+                const { error } = await faseehSupabase.from("student_profiles").update({
+                    last_activity_date: faseehStreak.lastDate,
+                    current_streak: faseehStreak.current,
+                    longest_streak: faseehStreak.longest,
+                    activity_days: faseehStreak.days
+                }).eq("id", faseehCurrentUser.id);
+                if (error) throw error;
+                if (faseehCurrentProfile) {
+                    faseehCurrentProfile.last_activity_date = faseehStreak.lastDate;
+                    faseehCurrentProfile.current_streak = faseehStreak.current;
+                    faseehCurrentProfile.longest_streak = faseehStreak.longest;
+                    faseehCurrentProfile.activity_days = faseehStreak.days;
+                }
+            }).catch(error => {
+                console.error("Could not save Fasseh learning streak:", error);
+                const message = document.getElementById("profile-streak-message");
+                if (message) message.textContent = "تعذر حفظ سلسلة التعلّم. تأكد من تشغيل تحديث SQL الجديد.";
+            });
+        }
+
+        function renderFaseehStreak() {
+            const current = document.getElementById("profile-current-streak");
+            if (!current) return;
+            const today = faseehLocalDateKey();
+            const yesterday = dateKeyOffset(today, -1);
+            const isStillCurrent = faseehStreak.lastDate === today || faseehStreak.lastDate === yesterday;
+            current.textContent = isStillCurrent ? faseehStreak.current : 0;
+            document.getElementById("profile-longest-streak").textContent = faseehStreak.longest || 0;
+            document.getElementById("profile-active-days").textContent = (faseehStreak.days || []).length;
+
+            const week = document.getElementById("profile-streak-week");
+            if (week) {
+                const labels = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+                const now = new Date();
+                const todayIndex = now.getDay();
+                const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+                week.innerHTML = Array.from({ length: 7 }, (_, index) => {
+                    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+                    const key = faseehLocalDateKey(date);
+                    const done = (faseehStreak.days || []).includes(key);
+                    return `<div class="rounded-xl p-2 text-center border ${done ? "bg-emerald-50 border-emerald-300 text-emerald-800" : "bg-slate-50 border-slate-200 text-slate-400"}">
+                        <div class="text-[10px] font-bold">${labels[date.getDay()]}</div>
+                        <div class="text-lg mt-1">${done ? "✓" : "·"}</div>
+                    </div>`;
+                }).join("");
+            }
+            const message = document.getElementById("profile-streak-message");
+            if (message) {
+                if (!faseehCurrentUser) message.textContent = "سجّل الدخول لحفظ سلسلة التعلّم بين الأجهزة.";
+                else if (faseehStreak.lastDate === today) message.textContent = "رائع! تم تسجيل نشاطك التعليمي اليوم. عُد غدًا للمحافظة على السلسلة 🔥";
+                else if (faseehStreak.lastDate === yesterday) message.textContent = "سلسلتك مستمرة! أكمل نشاطًا تعليميًا اليوم حتى لا تنقطع.";
+                else message.textContent = "ابدأ نشاطًا تعليميًا اليوم لتبدأ سلسلة جديدة.";
+            }
+        }
+
+        function checkXpMilestoneBadges() {
+            if (state.userXP >= 100) checkBadgeEarned("b7");
+            if (state.userXP >= 500) checkBadgeEarned("b8");
+        }
+
         function selectProfileAvatar(emoji) {
             faseehSelectedAvatar = emoji;
             const avatar = document.getElementById("student-profile-avatar");
@@ -2938,6 +3081,8 @@ restoreFaseehHistory();
             guest?.classList.toggle("hidden", !!faseehCurrentUser);
             selectProfileAvatar(avatar);
 
+            renderFaseehStreak();
+            checkXpMilestoneBadges();
             const badges = document.getElementById("profile-badges-grid");
             badges.innerHTML = state.badges.map(badge => `
                 <div class="rounded-2xl border p-3 text-center ${badge.earned ? 'border-brand-gold bg-amber-50' : 'border-slate-200 bg-slate-50 opacity-60'}">
@@ -2995,7 +3140,7 @@ restoreFaseehHistory();
                 const { data, error } = await faseehSupabase.from("student_profiles").update({
                     display_name: displayName,
                     avatar_emoji: faseehSelectedAvatar
-                }).eq("id", faseehCurrentUser.id).select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges").single();
+                }).eq("id", faseehCurrentUser.id).select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days").single();
                 if (error) throw error;
                 faseehCurrentProfile = data;
                 showSignedInAccount(faseehCurrentUser, data);
