@@ -204,6 +204,9 @@
                     <button onclick="navigateTo('leaderboard')" id="nav-leaderboard" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
                         <i class="fa-solid fa-ranking-star"></i> لوحة الصدارة
                     </button>
+                    <button onclick="navigateTo('profile')" id="nav-profile" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
+                        <i class="fa-solid fa-id-card"></i> ملفي
+                    </button>
                     <button onclick="navigateTo('exams')" id="nav-exams" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
                         <i class="fa-solid fa-file-pen"></i> الاختبارات
                     </button>
@@ -254,6 +257,9 @@
             </button>
             <button onclick="navigateTo('leaderboard'); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-brand-emerald text-white font-semibold">
                 <i class="fa-solid fa-ranking-star ml-2"></i> لوحة الصدارة
+            </button>
+            <button onclick="navigateTo('profile'); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-brand-emerald text-white font-semibold">
+                <i class="fa-solid fa-id-card ml-2"></i> ملفي الشخصي
             </button>
             <button onclick="navigateTo('exams'); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-brand-emerald text-white font-semibold">
                 <i class="fa-solid fa-file-pen ml-2"></i> بنك الاختبارات
@@ -837,6 +843,83 @@
             <p class="text-xs text-slate-400 text-center">تظهر الأسماء المستعارة ونقاط XP فقط، ولا تظهر عناوين البريد الإلكتروني.</p>
         </section>
 
+        <!-- STUDENT PROFILE -->
+        <section id="section-profile" class="hidden space-y-8 max-w-6xl mx-auto">
+            <div class="relative overflow-hidden rounded-3xl emerald-gradient text-white p-7 sm:p-10 border border-brand-gold/40 shadow-xl">
+                <div class="absolute -left-8 -top-8 text-9xl opacity-10">👤</div>
+                <div class="relative z-10 flex flex-col sm:flex-row items-center gap-5">
+                    <div id="student-profile-avatar" class="w-24 h-24 rounded-3xl gold-gradient text-5xl flex items-center justify-center shadow-xl border-4 border-white/20">🎓</div>
+                    <div class="text-center sm:text-right">
+                        <p class="text-emerald-100 text-sm font-bold">ملف الطالب</p>
+                        <h2 id="student-profile-name" class="text-3xl sm:text-4xl font-black mt-1">طالب فصيح</h2>
+                        <p id="student-profile-grade" class="text-emerald-100 mt-2">الصف السادس الابتدائي</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="student-profile-guest" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+                <p class="font-bold">سجّل الدخول لعرض ملفك وحفظ بياناتك بين الأجهزة.</p>
+                <button onclick="navigateTo('account')" class="px-5 py-2.5 gold-gradient text-brand-dark rounded-xl font-black">تسجيل الدخول</button>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><p class="text-xs text-slate-500 font-bold">إجمالي نقاط الخبرة</p><p id="profile-xp" class="text-3xl font-black text-brand-emerald mt-2">0 XP</p></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><p class="text-xs text-slate-500 font-bold">المستوى الحالي</p><p id="profile-level" class="text-3xl font-black text-brand-dark mt-2">1</p></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><p class="text-xs text-slate-500 font-bold">الدروس المكتملة</p><p id="profile-lessons-count" class="text-3xl font-black text-brand-dark mt-2">0</p></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"><p class="text-xs text-slate-500 font-bold">الشارات المكتسبة</p><p id="profile-badges-count" class="text-3xl font-black text-brand-dark mt-2">0</p></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                    <h3 class="text-xl font-black text-brand-dark">⚙️ تعديل الملف الشخصي</h3>
+                    <div>
+                        <label for="profile-name-input" class="block text-sm font-bold text-slate-700 mb-2">اسم العرض</label>
+                        <input id="profile-name-input" type="text" maxlength="40" class="w-full border border-slate-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-600" placeholder="اكتب الاسم الذي سيظهر للطلاب">
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-700 mb-3">اختر صورتك الرمزية</p>
+                        <div id="profile-avatar-choices" class="flex flex-wrap gap-2">
+                            <button type="button" onclick="selectProfileAvatar('🎓')" class="profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl">🎓</button>
+                            <button type="button" onclick="selectProfileAvatar('🦁')" class="profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl">🦁</button>
+                            <button type="button" onclick="selectProfileAvatar('🦅')" class="profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl">🦅</button>
+                            <button type="button" onclick="selectProfileAvatar('🐪')" class="profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl">🐪</button>
+                            <button type="button" onclick="selectProfileAvatar('📚')" class="profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl">📚</button>
+                            <button type="button" onclick="selectProfileAvatar('⭐')" class="profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl">⭐</button>
+                            <button type="button" onclick="selectProfileAvatar('🚀')" class="profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl">🚀</button>
+                            <button type="button" onclick="selectProfileAvatar('🏆')" class="profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl">🏆</button>
+                        </div>
+                    </div>
+                    <button id="profile-save-button" onclick="saveStudentProfileChanges()" class="w-full py-3 gold-gradient text-brand-dark font-black rounded-xl shadow hover:brightness-105 transition">حفظ التغييرات</button>
+                    <p id="profile-save-message" class="text-sm text-center font-semibold" role="status" aria-live="polite"></p>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                    <h3 class="text-xl font-black text-brand-dark">🏅 ترتيبي في فصيح</h3>
+                    <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-5">
+                        <p class="text-sm text-slate-600">مركزك الحالي بين الطلاب</p>
+                        <p id="profile-rank" class="text-3xl font-black text-brand-emerald mt-2">جارٍ التحميل...</p>
+                        <p id="profile-rank-detail" class="text-xs text-slate-500 mt-2">يتم جلب ترتيبك من لوحة الصدارة</p>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-2"><span>التقدم نحو المستوى التالي</span><span id="profile-level-progress-text">0 / 100 XP</span></div>
+                        <div class="h-3 bg-slate-100 rounded-full overflow-hidden"><div id="profile-level-progress-bar" class="h-full bg-brand-gold rounded-full" style="width:0%"></div></div>
+                    </div>
+                    <button onclick="navigateTo('leaderboard')" class="w-full py-3 bg-brand-emerald text-white font-bold rounded-xl hover:bg-brand-dark transition">عرض لوحة الصدارة</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between gap-3"><h3 class="text-xl font-black text-brand-dark">🏆 إنجازاتي وشاراتي</h3><button onclick="navigateTo('dashboard')" class="text-sm font-bold text-brand-emerald">تفاصيل الإنجازات ←</button></div>
+                <div id="profile-badges-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+                <h3 class="text-xl font-black text-brand-dark">📖 سجل الدروس المكتملة</h3>
+                <div id="profile-completed-lessons" class="space-y-2"><p class="text-sm text-slate-500">لم تُكمل أي درس بعد.</p></div>
+                <p class="text-xs text-slate-400">يتم حفظ الدروس والشارات في حسابك عند تسجيل الدخول. بيانات التقدم السابقة على هذا الجهاز يمكن مزامنتها عند تسجيل الدخول.</p>
+            </div>
+        </section>
+
         <!-- 8. STUDENT ACCOUNT: SIGN UP / LOGIN -->
         <section id="section-account" class="hidden space-y-8 max-w-4xl mx-auto">
             <div class="rounded-3xl overflow-hidden shadow-xl border border-emerald-100 bg-white">
@@ -1006,6 +1089,7 @@
         let faseehAccountMode = "login";
         let faseehCurrentUser = null;
         let faseehCurrentProfile = null;
+        let faseehSelectedAvatar = '🎓';
         let faseehLeaderboardLoading = false;
         let faseehXpSyncQueue = Promise.resolve();
 
@@ -1059,7 +1143,7 @@
 
             const { data: existing, error: readError } = await faseehSupabase
                 .from("student_profiles")
-                .select("id, display_name, grade, xp, level")
+                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges")
                 .eq("id", user.id)
                 .maybeSingle();
 
@@ -1073,9 +1157,12 @@
                     display_name: name || "Student",
                     grade: "Grade 6",
                     xp: 0,
-                    level: 1
+                    level: 1,
+                    avatar_emoji: "🎓",
+                    completed_lessons: [],
+                    earned_badges: []
                 })
-                .select("id, display_name, grade, xp, level")
+                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges")
                 .single();
 
             if (insertError) {
@@ -1083,7 +1170,7 @@
                 if (insertError.code === "23505") {
                     const { data: racedProfile, error: racedReadError } = await faseehSupabase
                         .from("student_profiles")
-                        .select("id, display_name, grade, xp, level")
+                        .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges")
                         .eq("id", user.id)
                         .single();
                     if (racedReadError) throw racedReadError;
@@ -1097,6 +1184,16 @@
         function showSignedInAccount(user, profile) {
             faseehCurrentUser = user;
             faseehCurrentProfile = profile || null;
+            faseehSelectedAvatar = profile?.avatar_emoji || "🎓";
+            if (profile && Array.isArray(profile.completed_lessons)) {
+                state.completedLessons = Array.from(new Set([...(state.completedLessons || []), ...profile.completed_lessons]));
+            }
+            if (profile && Array.isArray(profile.earned_badges)) {
+                const earnedIds = new Set(profile.earned_badges);
+                state.badges.forEach(badge => { if (earnedIds.has(badge.id)) badge.earned = true; });
+            }
+            saveStateToStorage();
+            renderDashboardBadges();
             if (profile && Number.isFinite(Number(profile.xp))) {
                 state.userXP = Number(profile.xp);
                 updateUserXP(0);
@@ -1113,6 +1210,7 @@
             if (dashName) dashName.textContent = profile?.display_name || "البطل الفصيح";
             const navAccount = document.getElementById("nav-account");
             if (navAccount) navAccount.innerHTML = '<i class="fa-solid fa-user-check"></i> حسابي';
+            saveStudentProgressToCloud();
         }
 
         function showSignedOutAccount() {
@@ -1559,7 +1657,7 @@
             }
 
             state.currentSection = sectionId;
-            const sections = ['home', 'units', 'lesson-viewer', 'grammar', 'teacher', 'games', 'exams', 'dashboard', 'leaderboard', 'account'];
+            const sections = ['home', 'units', 'lesson-viewer', 'grammar', 'teacher', 'games', 'exams', 'dashboard', 'leaderboard', 'profile', 'account'];
             sections.forEach(s => {
                 const el = document.getElementById(`section-${s}`);
                 if (el) el.classList.add('hidden');
@@ -1568,6 +1666,7 @@
             const target = document.getElementById(`section-${sectionId}`);
             if (target) target.classList.remove('hidden');
             if (sectionId === 'leaderboard') loadFaseehLeaderboard();
+            if (sectionId === 'profile') renderStudentProfile();
 
             // Scroll top smooth
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1953,6 +2052,7 @@
                 if (!state.completedLessons.includes(state.activeLesson.id)) {
                     state.completedLessons.push(state.activeLesson.id);
                     saveStateToStorage();
+                    saveStudentProgressToCloud();
                 }
                 confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
             } else {
@@ -2790,11 +2890,134 @@ restoreFaseehHistory();
             }
         }
 
+        function saveStudentProgressToCloud() {
+            if (!faseehCurrentUser || !initFaseehSupabase()) return;
+            const completed = Array.from(new Set(state.completedLessons || []));
+            const earned = state.badges.filter(badge => badge.earned).map(badge => badge.id);
+            faseehSupabase.from("student_profiles").update({
+                completed_lessons: completed,
+                earned_badges: earned
+            }).eq("id", faseehCurrentUser.id).then(({ error }) => {
+                if (error) console.error("Could not sync student progress:", error);
+                else if (faseehCurrentProfile) {
+                    faseehCurrentProfile.completed_lessons = completed;
+                    faseehCurrentProfile.earned_badges = earned;
+                }
+            });
+        }
+
+        function selectProfileAvatar(emoji) {
+            faseehSelectedAvatar = emoji;
+            const avatar = document.getElementById("student-profile-avatar");
+            if (avatar) avatar.textContent = emoji;
+            document.querySelectorAll(".profile-avatar-choice").forEach(button => {
+                const selected = button.textContent.trim() === emoji;
+                button.className = "profile-avatar-choice w-12 h-12 rounded-xl border-2 text-2xl " +
+                    (selected ? "border-brand-gold bg-amber-50 shadow" : "border-slate-200 bg-white");
+            });
+        }
+
+        function renderStudentProfile() {
+            const guest = document.getElementById("student-profile-guest");
+            const name = faseehCurrentProfile?.display_name || faseehCurrentUser?.user_metadata?.display_name || "طالب فصيح";
+            const avatar = faseehCurrentProfile?.avatar_emoji || faseehSelectedAvatar || "🎓";
+            const xp = Number(faseehCurrentProfile?.xp ?? state.userXP) || 0;
+            const level = Math.max(1, Number(faseehCurrentProfile?.level) || Math.floor(xp / 100) + 1);
+            const levelProgress = xp % 100;
+            document.getElementById("student-profile-name").textContent = name;
+            document.getElementById("student-profile-grade").textContent = "الصف السادس الابتدائي • الفصل الدراسي الأول";
+            document.getElementById("student-profile-avatar").textContent = avatar;
+            document.getElementById("profile-name-input").value = name;
+            document.getElementById("profile-xp").textContent = `${xp} XP`;
+            document.getElementById("profile-level").textContent = level;
+            document.getElementById("profile-lessons-count").textContent = (state.completedLessons || []).length;
+            const earnedCount = state.badges.filter(badge => badge.earned).length;
+            document.getElementById("profile-badges-count").textContent = earnedCount;
+            document.getElementById("profile-level-progress-text").textContent = `${levelProgress} / 100 XP`;
+            document.getElementById("profile-level-progress-bar").style.width = `${levelProgress}%`;
+            guest?.classList.toggle("hidden", !!faseehCurrentUser);
+            selectProfileAvatar(avatar);
+
+            const badges = document.getElementById("profile-badges-grid");
+            badges.innerHTML = state.badges.map(badge => `
+                <div class="rounded-2xl border p-3 text-center ${badge.earned ? 'border-brand-gold bg-amber-50' : 'border-slate-200 bg-slate-50 opacity-60'}">
+                    <div class="text-3xl">${badge.icon}</div>
+                    <p class="text-xs font-black text-brand-dark mt-2">${escapeLeaderboardText(badge.title)}</p>
+                    <p class="text-[10px] text-slate-500 mt-1">${badge.earned ? 'تم الحصول عليها' : 'لم تُفتح بعد'}</p>
+                </div>`).join("");
+
+            const lessonsBox = document.getElementById("profile-completed-lessons");
+            const lessonMap = new Map();
+            (state.curriculum?.units || []).forEach(unit => (unit.lessons || []).forEach(lesson => lessonMap.set(lesson.id, lesson.title)));
+            const completed = state.completedLessons || [];
+            lessonsBox.innerHTML = completed.length ? completed.map(id => `
+                <div class="flex items-center gap-3 bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+                    <span class="text-emerald-700 text-xl">✓</span><span class="text-sm font-bold text-slate-700">${escapeLeaderboardText(lessonMap.get(id) || id)}</span>
+                </div>`).join("") : '<p class="text-sm text-slate-500">لم تُكمل أي درس بعد. ابدأ بأحد الدروس ثم اجتز الاختبار الخاص به!</p>';
+
+            const rankEl = document.getElementById("profile-rank");
+            const rankDetail = document.getElementById("profile-rank-detail");
+            if (!faseehCurrentUser || !initFaseehSupabase()) {
+                rankEl.textContent = "—";
+                rankDetail.textContent = "سجّل الدخول لمعرفة ترتيبك";
+                return;
+            }
+            rankEl.textContent = "جارٍ التحميل...";
+            faseehSupabase.rpc("get_faseeh_leaderboard").then(({ data, error }) => {
+                if (error) throw error;
+                const mine = (Array.isArray(data) ? data : []).find(row => row.student_id === faseehCurrentUser.id);
+                rankEl.textContent = mine ? ordinalRank(mine.student_rank) : "لم تدخل الترتيب بعد";
+                rankDetail.textContent = mine ? `${Number(mine.xp) || 0} XP • المستوى ${Number(mine.level) || 1}` : "احصل على نقاط XP لتظهر في لوحة الصدارة";
+            }).catch(error => {
+                console.error("Profile rank could not load:", error);
+                rankEl.textContent = "تعذر التحميل";
+                rankDetail.textContent = "افتح لوحة الصدارة وحاول التحديث";
+            });
+        }
+
+        async function saveStudentProfileChanges() {
+            const message = document.getElementById("profile-save-message");
+            const button = document.getElementById("profile-save-button");
+            if (!faseehCurrentUser || !initFaseehSupabase()) {
+                message.textContent = "سجّل الدخول أولًا لحفظ ملفك الشخصي.";
+                message.className = "text-sm text-center font-semibold text-amber-700";
+                return;
+            }
+            const displayName = document.getElementById("profile-name-input").value.trim().slice(0, 40);
+            if (!displayName) {
+                message.textContent = "اكتب اسم عرض صحيحًا.";
+                message.className = "text-sm text-center font-semibold text-red-600";
+                return;
+            }
+            button.disabled = true;
+            button.textContent = "جارٍ الحفظ...";
+            try {
+                const { data, error } = await faseehSupabase.from("student_profiles").update({
+                    display_name: displayName,
+                    avatar_emoji: faseehSelectedAvatar
+                }).eq("id", faseehCurrentUser.id).select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges").single();
+                if (error) throw error;
+                faseehCurrentProfile = data;
+                showSignedInAccount(faseehCurrentUser, data);
+                renderStudentProfile();
+                message.textContent = "تم حفظ ملفك الشخصي بنجاح! 🎉";
+                message.className = "text-sm text-center font-semibold text-emerald-700";
+            } catch (error) {
+                console.error("Profile save failed:", error);
+                message.textContent = "تعذر الحفظ. تأكد من تشغيل تحديث SQL الخاص بالملف الشخصي.";
+                message.className = "text-sm text-center font-semibold text-red-600";
+            } finally {
+                button.disabled = false;
+                button.textContent = "حفظ التغييرات";
+            }
+        }
+
         function checkBadgeEarned(badgeId) {
             const b = state.badges.find(item => item.id === badgeId);
             if (b && !b.earned) {
                 b.earned = true;
                 renderDashboardBadges();
+                saveStudentProgressToCloud();
             }
         }
 
