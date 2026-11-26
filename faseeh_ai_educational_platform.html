@@ -2003,20 +2003,211 @@ restoreFaseehHistory();
                         <p id="g-feedback" class="text-sm font-bold h-6"></p>
                     </div>
                 `;
-            } else {
-                arena.innerHTML = `
-                    <div class="text-center py-6 space-y-4">
-                        <h3 class="text-2xl font-black text-brand-dark">اللعبة جاهزة الان!</h3>
-                        <p class="text-xs text-slate-500">تم اختيار نموذج التحدي من حصيلة المنهج الدراسي.</p>
-                        <button onclick="addXP(30); checkBadgeEarned('b2'); alert('أحسنت! أتممت التحدي واكتسبت 30 XP'); document.getElementById('game-arena').classList.add('hidden')" class="px-6 py-3 gold-gradient font-black rounded-xl text-brand-dark">
-                            إكمال التحدي والحصول على النقاط
-                        </button>
-                    </div>
-                `;
+            } else if (gameType === 'vocab') {
+                startVocabGame();
+            } else if (gameType === 'spelling') {
+                startSpellingGame();
+            } else if (gameType === 'builder') {
+                startSentenceBuilderGame();
             }
 
             arena.scrollIntoView({ behavior: 'smooth' });
         }
+
+        // Game 2: Match textbook vocabulary words with their meanings.
+        const VOCAB_GAME_PAIRS = [
+            { word: 'التوازن', meaning: 'الاعتدال والانسجام' },
+            { word: 'التشتت', meaning: 'انشغال العقل وعدم التركيز' },
+            { word: 'بادر', meaning: 'أسرع وتقدم' },
+            { word: 'السكينة', meaning: 'الطمأنينة والهدوء' },
+            { word: 'تتراكم', meaning: 'تتجمع وتتزايد' }
+        ];
+        let vocabSelectedWord = null;
+        let vocabSelectedMeaning = null;
+        let vocabMatched = new Set();
+
+        function startVocabGame() {
+            vocabSelectedWord = null;
+            vocabSelectedMeaning = null;
+            vocabMatched = new Set();
+            const words = [...VOCAB_GAME_PAIRS].sort(() => Math.random() - 0.5);
+            const meanings = [...VOCAB_GAME_PAIRS].sort(() => Math.random() - 0.5);
+            document.getElementById('game-arena').innerHTML = `
+                <div class="flex justify-between items-center border-b pb-4 gap-2">
+                    <h3 class="text-2xl font-black text-brand-dark">توصيل المفردات</h3>
+                    <button onclick="closeActiveGame()" class="text-xs bg-slate-200 px-3 py-1 rounded-lg">إغلاق</button>
+                </div>
+                <p class="text-center text-sm text-slate-600">اختر كلمة ثم اختر معناها الصحيح. أكمل توصيل الكلمات الخمس.</p>
+                <div class="grid grid-cols-2 gap-3" id="vocab-game-board">
+                    <div class="space-y-2">${words.map(x => `<button id="vword-${VOCAB_GAME_PAIRS.indexOf(x)}" onclick="selectVocabWord(${VOCAB_GAME_PAIRS.indexOf(x)})" class="w-full min-h-14 p-3 rounded-xl border-2 bg-amber-50 border-amber-200 font-bold">${x.word}</button>`).join('')}</div>
+                    <div class="space-y-2">${meanings.map(x => `<button id="vmeaning-${VOCAB_GAME_PAIRS.indexOf(x)}" onclick="selectVocabMeaning(${VOCAB_GAME_PAIRS.indexOf(x)})" class="w-full min-h-14 p-3 rounded-xl border-2 bg-emerald-50 border-emerald-200 font-bold text-sm">${x.meaning}</button>`).join('')}</div>
+                </div>
+                <p id="vocab-game-feedback" class="text-center font-bold min-h-6"></p>
+                <p id="vocab-game-progress" class="text-center text-sm font-bold text-brand-emerald">0 / 5 توصيلات صحيحة</p>
+            `;
+        }
+
+
+        function selectVocabWord(index) {
+            if (vocabMatched.has(index)) return;
+            vocabSelectedWord = index;
+            document.querySelectorAll('#vocab-game-board button').forEach(b => b.classList.remove('ring-4', 'ring-amber-400'));
+            const wordButton = document.getElementById(`vword-${index}`);
+            if (wordButton) wordButton.classList.add('ring-4', 'ring-amber-400');
+            tryVocabMatch();
+        }
+
+        function selectVocabMeaning(index) {
+            if (vocabMatched.has(index)) return;
+            vocabSelectedMeaning = index;
+            const meaningButton = document.getElementById(`vmeaning-${index}`);
+            if (meaningButton) {
+                document.querySelectorAll('#vocab-game-board button').forEach(b => b.classList.remove('ring-4', 'ring-emerald-400'));
+                meaningButton.classList.add('ring-4', 'ring-emerald-400');
+            }
+            tryVocabMatch();
+        }
+
+        function tryVocabMatch() {
+            if (vocabSelectedWord === null || vocabSelectedMeaning === null) return;
+            const feedback = document.getElementById('vocab-game-feedback');
+            if (vocabSelectedWord === vocabSelectedMeaning) {
+                vocabMatched.add(vocabSelectedWord);
+                [document.getElementById(`vword-${vocabSelectedWord}`), document.getElementById(`vmeaning-${vocabSelectedMeaning}`)].forEach(b => {
+                    if (b) { b.disabled = true; b.classList.remove('ring-4'); b.classList.add('bg-emerald-100', 'border-emerald-500', 'opacity-70'); }
+                });
+                feedback.className = 'text-center font-bold min-h-6 text-emerald-600';
+                feedback.textContent = 'صحيح! أحسنت 👏';
+                document.getElementById('vocab-game-progress').textContent = `${vocabMatched.size} / 5 توصيلات صحيحة`;
+                if (vocabMatched.size === VOCAB_GAME_PAIRS.length) {
+                    addXP(30); checkBadgeEarned('b3');
+                    feedback.textContent = 'ممتاز! أكملت جميع الكلمات وحصلت على 30 XP 🎉';
+                }
+            } else {
+                feedback.className = 'text-center font-bold min-h-6 text-red-600';
+                feedback.textContent = 'مش مطابق، حاول مرة أخرى.';
+            }
+            vocabSelectedWord = null;
+            vocabSelectedMeaning = null;
+        }
+
+        // Game 3: Identify the correctly spelled hamza word.
+        const SPELLING_GAME_ROUNDS = [
+            { options: ['سأل', 'سئل', 'سؤل'], correct: 0, note: 'سَأَلَ: الهمزة على الألف لأنها مفتوحة وما قبلها مفتوح.' },
+            { options: ['بئر', 'بأر', 'بؤر'], correct: 0, note: 'بِئْر: الهمزة على نبرة لأن ما قبلها مكسور.' },
+            { options: ['رأس', 'رئس', 'رؤس'], correct: 0, note: 'رَأْس: الهمزة على الألف لأن ما قبلها مفتوح.' },
+            { options: ['مسألة', 'مسئلة', 'مساولة'], correct: 0, note: 'مَسْأَلَة: الهمزة على الألف.' },
+            { options: ['بيئة', 'بأة', 'بؤة'], correct: 0, note: 'بِيئَة: الهمزة على نبرة لأن ما قبلها مكسور.' }
+        ];
+        let spellingRound = 0;
+        let spellingScore = 0;
+
+        function startSpellingGame() {
+            spellingRound = 0; spellingScore = 0;
+            renderSpellingRound();
+        }
+        function renderSpellingRound() {
+            const round = SPELLING_GAME_ROUNDS[spellingRound];
+            document.getElementById('game-arena').innerHTML = `
+                <div class="flex justify-between items-center border-b pb-4 gap-2"><h3 class="text-2xl font-black text-brand-dark">صائد الأخطاء الإملائية</h3><button onclick="closeActiveGame()" class="text-xs bg-slate-200 px-3 py-1 rounded-lg">إغلاق</button></div>
+                <div class="text-center space-y-4"><p class="font-bold text-slate-500">الجولة ${spellingRound + 1} من ${SPELLING_GAME_ROUNDS.length}</p><h4 class="text-xl font-black">اختر الكلمة المكتوبة كتابة صحيحة:</h4>
+                <div class="grid gap-3 max-w-lg mx-auto">${round.options.map((opt,i)=>`<button onclick="answerSpelling(${i})" class="p-4 rounded-xl border-2 border-red-100 bg-red-50 hover:bg-red-100 font-black text-xl">${opt}</button>`).join('')}</div>
+                <p id="spelling-feedback" class="min-h-10 font-bold"></p><p class="font-bold text-brand-emerald">النقاط: ${spellingScore}</p></div>`;
+        }
+        function answerSpelling(choice) {
+            const round = SPELLING_GAME_ROUNDS[spellingRound];
+            const feedback = document.getElementById('spelling-feedback');
+            const buttons = document.querySelectorAll('#game-arena button');
+            buttons.forEach(b => b.disabled = true);
+            if (choice === round.correct) {
+                spellingScore += 1;
+                feedback.className = 'min-h-10 font-bold text-emerald-600';
+                feedback.textContent = 'إجابة صحيحة! ' + round.note;
+            } else {
+                feedback.className = 'min-h-10 font-bold text-red-600';
+                feedback.textContent = 'ليست صحيحة. ' + round.note;
+            }
+            const next = document.createElement('button');
+            next.className = 'px-6 py-3 gold-gradient font-black rounded-xl text-brand-dark';
+            next.textContent = spellingRound === SPELLING_GAME_ROUNDS.length - 1 ? 'إنهاء اللعبة' : 'السؤال التالي';
+            next.onclick = nextSpellingRound;
+            feedback.parentElement.appendChild(next);
+        }
+        function nextSpellingRound() {
+            spellingRound++;
+            if (spellingRound >= SPELLING_GAME_ROUNDS.length) {
+                addXP(spellingScore * 5); checkBadgeEarned('b4');
+                document.getElementById('game-arena').innerHTML = `<div class="text-center space-y-4"><h3 class="text-3xl font-black text-brand-emerald">انتهت اللعبة! 🎉</h3><p class="text-lg font-bold">أجبت إجابة صحيحة عن ${spellingScore} من 5</p><p class="font-bold">حصلت على ${spellingScore * 5} XP</p><button onclick="closeActiveGame()" class="px-6 py-3 gold-gradient font-black rounded-xl">العودة للألعاب</button></div>`;
+                return;
+            }
+            renderSpellingRound();
+        }
+
+        // Game 4: Build a sentence by selecting word tiles in the correct order.
+        const SENTENCE_BUILDER_ROUNDS = [
+            ['الطالب', 'ينظم', 'وقته', 'بنجاح'],
+            ['الكلمة', 'الطيبة', 'تبث', 'السكينة'],
+            ['الناجحون', 'يتعلمون', 'من', 'الأخطاء'],
+            ['العلم', 'نور', 'يرشد', 'العقول']
+        ];
+        let builderRound = 0;
+        let builderWords = [];
+        let builderAnswer = [];
+        function startSentenceBuilderGame() { builderRound = 0; renderBuilderRound(); }
+        function renderBuilderRound() {
+            builderAnswer = [];
+            builderWords = SENTENCE_BUILDER_ROUNDS[builderRound];
+            const shuffled = [...builderWords].sort(() => Math.random() - 0.5);
+            document.getElementById('game-arena').innerHTML = `
+                <div class="flex justify-between items-center border-b pb-4 gap-2"><h3 class="text-2xl font-black text-brand-dark">مهندس الجمل</h3><button onclick="closeActiveGame()" class="text-xs bg-slate-200 px-3 py-1 rounded-lg">إغلاق</button></div>
+                <div class="text-center space-y-4"><p class="font-bold text-slate-500">الجولة ${builderRound + 1} من ${SENTENCE_BUILDER_ROUNDS.length}</p><p class="font-bold">اضغط الكلمات بالترتيب لتكوين الجملة:</p>
+                <div id="builder-answer" class="min-h-16 p-3 rounded-xl border-2 border-purple-200 bg-purple-50 flex flex-wrap justify-center gap-2"></div>
+                <div id="builder-tiles" class="flex flex-wrap justify-center gap-2">${shuffled.map((w,i)=>`<button id="builder-tile-${i}" onclick="chooseBuilderTile(${i})" class="px-4 py-3 rounded-xl border-2 border-purple-100 bg-white font-bold">${w}</button>`).join('')}</div>
+                <p id="builder-feedback" class="min-h-6 font-bold"></p><div class="flex justify-center gap-2"><button onclick="resetBuilderRound()" class="px-4 py-2 rounded-lg bg-slate-200 font-bold">إعادة</button><button onclick="checkBuilderAnswer()" class="px-5 py-2 rounded-lg bg-purple-100 text-purple-800 font-black">تحقق</button></div></div>`;
+        }
+        function chooseBuilderTile(tileIndex) {
+            const button = document.getElementById(`builder-tile-${tileIndex}`);
+            if (!button || button.disabled) return;
+            builderAnswer.push({ word: button.textContent, tileIndex });
+            button.disabled = true; button.classList.add('opacity-40');
+            renderBuilderAnswer();
+        }
+        function renderBuilderAnswer() {
+            const box = document.getElementById('builder-answer');
+            if (box) box.textContent = builderAnswer.map(x => x.word).join(' ');
+        }
+        function resetBuilderRound() {
+            builderAnswer = [];
+            document.querySelectorAll('#builder-tiles button').forEach(b => { b.disabled = false; b.classList.remove('opacity-40'); });
+            renderBuilderAnswer();
+            const fb = document.getElementById('builder-feedback'); if (fb) fb.textContent = '';
+        }
+        function checkBuilderAnswer() {
+            const feedback = document.getElementById('builder-feedback');
+            const answer = builderAnswer.map(x => x.word);
+            if (answer.join(' ') === builderWords.join(' ')) {
+                feedback.className = 'min-h-6 font-bold text-emerald-600';
+                feedback.textContent = 'ممتاز! الجملة صحيحة 👏';
+                if (!document.getElementById('builder-next')) {
+                    const next = document.createElement('button'); next.id = 'builder-next'; next.className = 'px-5 py-2 rounded-lg gold-gradient font-black';
+                    next.textContent = builderRound === SENTENCE_BUILDER_ROUNDS.length - 1 ? 'إنهاء' : 'الجملة التالية'; next.onclick = nextBuilderRound;
+                    feedback.appendChild(next);
+                }
+            } else {
+                feedback.className = 'min-h-6 font-bold text-red-600';
+                feedback.textContent = 'الترتيب غير صحيح بعد، حاول مرة أخرى.';
+            }
+        }
+        function nextBuilderRound() {
+            builderRound++;
+            if (builderRound >= SENTENCE_BUILDER_ROUNDS.length) {
+                addXP(40); checkBadgeEarned('b2');
+                document.getElementById('game-arena').innerHTML = `<div class="text-center space-y-4"><h3 class="text-3xl font-black text-brand-emerald">أحسنت يا مهندس الجمل! 🎉</h3><p class="font-bold">أكملت ترتيب جميع الجمل وحصلت على 40 XP.</p><button onclick="closeActiveGame()" class="px-6 py-3 gold-gradient font-black rounded-xl">العودة للألعاب</button></div>`;
+                return;
+            }
+            renderBuilderRound();
+        }
+        function closeActiveGame() { document.getElementById('game-arena').classList.add('hidden'); }
 
         let currentGameWordIndex = 0;
         const GRAMMAR_GAME_WORDS = [
