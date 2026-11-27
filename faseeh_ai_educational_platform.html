@@ -198,6 +198,9 @@
                     <button onclick="navigateTo('teacher')" id="nav-teacher" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
                         <i class="fa-solid fa-robot"></i> المعلم فصيح
                     </button>
+                    <button onclick="navigateTo('classes')" id="nav-classes" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
+                        <i class="fa-solid fa-chalkboard-user"></i> الفصول
+                    </button>
                     <button onclick="navigateTo('games')" id="nav-games" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
                         <i class="fa-solid fa-gamepad"></i> الألعاب
                     </button>
@@ -251,6 +254,9 @@
             </button>
             <button onclick="navigateTo('teacher'); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-brand-emerald text-white font-semibold">
                 <i class="fa-solid fa-robot ml-2"></i> المعلم فصيح
+            </button>
+            <button onclick="navigateTo('classes'); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-brand-emerald text-white font-semibold">
+                <i class="fa-solid fa-chalkboard-user ml-2"></i> الفصول والتنبيهات
             </button>
             <button onclick="navigateTo('games'); toggleMobileMenu();" class="w-full text-right py-2.5 px-3 rounded-lg hover:bg-brand-emerald text-white font-semibold">
                 <i class="fa-solid fa-gamepad ml-2"></i> الألعاب والأنشطة
@@ -1041,6 +1047,79 @@
             </div>
         </section>
 
+        <!-- TEACHER + CLASSROOMS PORTAL -->
+        <section id="section-classes" class="hidden space-y-6">
+            <div class="emerald-gradient rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div><p class="text-emerald-200 text-sm font-bold">FASEEH AI • CLASSROOMS</p><h2 class="text-3xl font-black mt-1">الفصول والتنبيهات</h2><p class="text-emerald-100 text-sm mt-2">متابعة الواجبات والاختبارات ونشاط الطلاب في مكان واحد.</p></div>
+                    <div class="w-16 h-16 rounded-2xl gold-gradient text-brand-dark flex items-center justify-center text-3xl"><i class="fa-solid fa-chalkboard-user"></i></div>
+                </div>
+            </div>
+            <div id="classroom-login-required" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-6 text-amber-900">سجّل الدخول أولًا لعرض الفصول والتنبيهات. <button onclick="navigateTo('account')" class="underline font-black mr-2">الانتقال إلى الحساب</button></div>
+
+            <!-- Student area -->
+            <div id="student-classroom-panel" class="hidden space-y-6">
+                <div class="grid lg:grid-cols-2 gap-5">
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                        <h3 class="text-xl font-black text-brand-dark"><i class="fa-solid fa-right-to-bracket text-brand-gold ml-2"></i>الانضمام إلى فصل</h3>
+                        <p class="text-sm text-slate-500">أدخل رمز الفصل الذي أرسله لك معلمك، مثل PINE26.</p>
+                        <div class="flex gap-2"><input id="student-join-code" maxlength="12" placeholder="رمز الفصل" dir="ltr" class="min-w-0 flex-1 border border-slate-300 rounded-xl px-4 py-3 uppercase"><button onclick="joinFaseehClass()" class="px-5 py-3 bg-brand-emerald text-white font-black rounded-xl">انضمام</button></div>
+                        <p id="student-join-message" class="text-sm" role="status"></p>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+                        <h3 class="text-xl font-black text-brand-dark mb-3">فصولي</h3><div id="student-class-list" class="space-y-2"><p class="text-sm text-slate-500">لا توجد فصول بعد.</p></div>
+                    </div>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-5">
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm"><div class="flex items-center justify-between mb-4"><h3 class="text-xl font-black text-brand-dark">واجباتي</h3><span class="text-xs text-slate-400">من معلميك</span></div><div id="student-assignment-list" class="space-y-3"><p class="text-sm text-slate-500">لا توجد واجبات.</p></div></div>
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm"><div class="flex items-center justify-between mb-4"><h3 class="text-xl font-black text-brand-dark">صندوق التنبيهات</h3><button onclick="loadFaseehClassroom()" class="text-xs font-bold text-brand-emerald">تحديث</button></div><div id="student-notification-list" class="space-y-3"><p class="text-sm text-slate-500">لا توجد تنبيهات.</p></div></div>
+                </div>
+            </div>
+
+            <!-- Teacher area -->
+            <div id="teacher-classroom-panel" class="hidden space-y-6">
+                <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl border p-5"><p class="text-xs text-slate-500">إجمالي الطلاب</p><p id="teacher-total-students" class="text-3xl font-black text-brand-dark">0</p></div>
+                    <div class="bg-white rounded-2xl border p-5"><p class="text-xs text-slate-500">الواجبات المكتملة</p><p id="teacher-homework-done" class="text-3xl font-black text-emerald-700">0</p></div>
+                    <div class="bg-white rounded-2xl border p-5"><p class="text-xs text-slate-500">محاولات الاختبارات</p><p id="teacher-quiz-attempts" class="text-3xl font-black text-brand-dark">0</p></div>
+                    <div class="bg-white rounded-2xl border p-5"><p class="text-xs text-slate-500">متوسط XP</p><p id="teacher-average-xp" class="text-3xl font-black text-brand-dark">0</p></div>
+                </div>
+                <div class="grid xl:grid-cols-3 gap-5">
+                    <div class="xl:col-span-1 bg-white border rounded-3xl p-6 space-y-4">
+                        <h3 class="text-xl font-black text-brand-dark">إنشاء فصل</h3>
+                        <input id="teacher-new-class-name" maxlength="40" placeholder="اسم الفصل، مثل Pine" class="w-full border rounded-xl px-4 py-3">
+                        <button onclick="createFaseehClass()" class="w-full bg-brand-emerald text-white rounded-xl py-3 font-black">إنشاء الفصل ورمز الانضمام</button>
+                        <p id="teacher-create-class-message" class="text-sm" role="status"></p>
+                        <div class="border-t pt-4"><h4 class="font-black mb-2">فصولي</h4><div id="teacher-class-list" class="space-y-2"><p class="text-sm text-slate-500">لم تنشئ فصولًا بعد.</p></div></div>
+                    </div>
+                    <div class="xl:col-span-2 bg-white border rounded-3xl p-6 space-y-4">
+                        <div class="flex flex-wrap justify-between items-center gap-2"><div><h3 class="text-xl font-black text-brand-dark">إدارة الفصل</h3><p id="teacher-selected-class-caption" class="text-xs text-slate-500">اختر فصلًا لعرض طلابه.</p></div><button onclick="loadFaseehClassroom()" class="text-xs font-bold text-brand-emerald">تحديث البيانات</button></div>
+                        <div id="teacher-class-detail" class="space-y-4"><p class="text-sm text-slate-500">ستظهر هنا قائمة الطلاب ونتائجهم.</p></div>
+                    </div>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-5">
+                    <div class="bg-white border rounded-3xl p-6 space-y-4">
+                        <h3 class="text-xl font-black text-brand-dark">إرسال تنبيه</h3>
+                        <select id="teacher-alert-class" class="w-full border rounded-xl px-4 py-3"><option value="">اختر الفصل</option></select>
+                        <select id="teacher-alert-student" class="w-full border rounded-xl px-4 py-3"><option value="">كل طلاب الفصل</option></select>
+                        <input id="teacher-alert-title" maxlength="90" placeholder="عنوان التنبيه" class="w-full border rounded-xl px-4 py-3">
+                        <textarea id="teacher-alert-body" maxlength="600" rows="3" placeholder="اكتب رسالة قصيرة للطلاب..." class="w-full border rounded-xl px-4 py-3"></textarea>
+                        <button onclick="sendFaseehTeacherAlert()" class="w-full gold-gradient rounded-xl py-3 font-black text-brand-dark"><i class="fa-solid fa-bell ml-2"></i>إرسال التنبيه</button><p id="teacher-alert-message" class="text-sm" role="status"></p>
+                    </div>
+                    <div class="bg-white border rounded-3xl p-6 space-y-4">
+                        <h3 class="text-xl font-black text-brand-dark">إضافة واجب أو مهمة</h3>
+                        <select id="teacher-assignment-class" class="w-full border rounded-xl px-4 py-3"><option value="">اختر الفصل</option></select>
+                        <input id="teacher-assignment-title" maxlength="120" placeholder="عنوان الواجب" class="w-full border rounded-xl px-4 py-3">
+                        <textarea id="teacher-assignment-description" maxlength="1000" rows="3" placeholder="التعليمات أو المطلوب" class="w-full border rounded-xl px-4 py-3"></textarea>
+                        <select id="teacher-assignment-type" class="w-full border rounded-xl px-4 py-3"><option value="homework">واجب منزلي</option><option value="quiz">استعداد لاختبار</option></select>
+                        <input id="teacher-assignment-due" type="datetime-local" class="w-full border rounded-xl px-4 py-3">
+                        <button onclick="createFaseehAssignment()" class="w-full bg-brand-emerald text-white rounded-xl py-3 font-black">نشر المهمة</button><p id="teacher-assignment-message" class="text-sm" role="status"></p>
+                    </div>
+                </div>
+                <div class="bg-white border rounded-3xl p-6"><h3 class="text-xl font-black text-brand-dark mb-4">تنبيهات ونشاط الطلاب المباشر</h3><div id="teacher-notification-list" class="space-y-3"><p class="text-sm text-slate-500">ستظهر هنا إشعارات بدء الألعاب وإنهائها ونتائج الاختبارات.</p></div></div>
+            </div>
+        </section>
+
     </main>
 
     <!-- ADMIN CMS MODAL -->
@@ -1205,7 +1284,7 @@
 
             const { data: existing, error: readError } = await faseehSupabase
                 .from("student_profiles")
-                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days")
+                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days, account_role")
                 .eq("id", user.id)
                 .maybeSingle();
 
@@ -1228,7 +1307,7 @@
                     longest_streak: 0,
                     activity_days: []
                 })
-                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days")
+                .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days, account_role")
                 .single();
 
             if (insertError) {
@@ -1236,7 +1315,7 @@
                 if (insertError.code === "23505") {
                     const { data: racedProfile, error: racedReadError } = await faseehSupabase
                         .from("student_profiles")
-                        .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days")
+                        .select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days, account_role")
                         .eq("id", user.id)
                         .single();
                     if (racedReadError) throw racedReadError;
@@ -1278,6 +1357,11 @@
             document.getElementById("account-profile-email").textContent = user.email || "";
             document.getElementById("account-profile-grade").textContent =
                 profile?.grade === "Grade 6" ? "الصف السادس الابتدائي" : (profile?.grade || "الصف السادس الابتدائي");
+            const classNav = document.getElementById("nav-classes");
+            if (classNav) classNav.classList.remove("hidden");
+            const roleLabel = profile?.account_role === "teacher" ? "حساب معلم" : "حساب طالب";
+            const accountGrade = document.getElementById("account-profile-grade");
+            if (accountGrade) accountGrade.textContent += " • " + roleLabel;
             const dashName = document.getElementById("dash-student-name");
             if (dashName) dashName.textContent = profile?.display_name || "البطل الفصيح";
             const navAccount = document.getElementById("nav-account");
@@ -1290,6 +1374,7 @@
             faseehCurrentProfile = null;
             document.getElementById("account-signed-in-panel")?.classList.add("hidden");
             document.getElementById("account-auth-panel")?.classList.remove("hidden");
+            document.getElementById("nav-classes")?.classList.add("hidden");
             const navAccount = document.getElementById("nav-account");
             if (navAccount) navAccount.innerHTML = '<i class="fa-solid fa-user-circle"></i> حسابي';
         }
@@ -1305,6 +1390,7 @@
                 try {
                     const profile = await ensureStudentProfile(data.session.user);
                     showSignedInAccount(data.session.user, profile);
+                    if (state.currentSection === 'classes') loadFaseehClassroom();
                 } catch (err) {
                     console.error("Profile loading failed:", err);
                     setAccountMessage("تم تسجيل الدخول، لكن تعذر تحميل ملف الطالب. راجع إعدادات قاعدة البيانات.", true);
@@ -1391,6 +1477,155 @@
             showSignedOutAccount();
             setAccountMode("login");
             setAccountMessage("تم تسجيل الخروج.");
+        }
+
+        /* ==========================================================================
+           FASEEH CLASSROOMS, ASSIGNMENTS, REALTIME ALERTS & STUDENT ACTIVITY
+           Run Fasseh_Teacher_Classes_Notifications_Setup.sql in Supabase first.
+           Teacher accounts are promoted by the project owner in Supabase SQL.
+           ========================================================================== */
+        let faseehTeacherClasses = [];
+        let faseehSelectedClassId = null;
+        let faseehRealtimeChannel = null;
+        let faseehClassMembersCache = {};
+        let faseehClassAssignmentsCache = {};
+        let faseehNotificationRefreshTimer = null;
+
+        function faseehEscape(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function faseehClassMessage(id, msg, error=false) {
+            const el=document.getElementById(id); if(!el) return;
+            el.textContent=msg; el.className='text-sm '+(error?'text-red-600':'text-emerald-700');
+        }
+        async function recordFaseehActivity(eventType, detail='', score=null) {
+            if (!faseehCurrentUser || !initFaseehSupabase()) return;
+            try {
+                const {error}=await faseehSupabase.from('faseeh_activity_events').insert({
+                    student_id:faseehCurrentUser.id, event_type:eventType, detail:String(detail||'').slice(0,180),
+                    score:Number.isFinite(Number(score)) ? Number(score) : null
+                });
+                if(error) console.warn('Activity event was not saved:',error.message);
+            } catch(err) { console.warn('Activity tracking unavailable:',err); }
+        }
+        async function loadFaseehClassroom() {
+            const login=document.getElementById('classroom-login-required');
+            const studentPanel=document.getElementById('student-classroom-panel');
+            const teacherPanel=document.getElementById('teacher-classroom-panel');
+            if(!faseehCurrentUser || !initFaseehSupabase()) {
+                login?.classList.remove('hidden'); studentPanel?.classList.add('hidden'); teacherPanel?.classList.add('hidden'); return;
+            }
+            login?.classList.add('hidden');
+            if(faseehRealtimeChannel) { try { await faseehSupabase.removeChannel(faseehRealtimeChannel); } catch(_) {} faseehRealtimeChannel=null; }
+            const isTeacher=faseehCurrentProfile?.account_role==='teacher';
+            teacherPanel?.classList.toggle('hidden',!isTeacher); studentPanel?.classList.toggle('hidden',isTeacher);
+            if(isTeacher) await loadTeacherClassroom(); else await loadStudentClassroom();
+            subscribeFaseehNotifications();
+        }
+        function subscribeFaseehNotifications() {
+            if(!faseehCurrentUser || !faseehSupabase) return;
+            if(faseehRealtimeChannel) faseehSupabase.removeChannel(faseehRealtimeChannel);
+            faseehRealtimeChannel=faseehSupabase.channel('faseeh-notifications-'+faseehCurrentUser.id)
+                .on('postgres_changes',{event:'*',schema:'public',table:'faseeh_notifications',filter:'recipient_user_id=eq.'+faseehCurrentUser.id},()=>{
+                    if(faseehCurrentProfile?.account_role==='teacher') loadTeacherNotifications(); else loadStudentNotifications();
+                }).subscribe();
+        }
+        async function createFaseehClass() {
+            if(faseehCurrentProfile?.account_role!=='teacher') return faseehClassMessage('teacher-create-class-message','هذا القسم مخصص لحسابات المعلمين فقط.',true);
+            const name=document.getElementById('teacher-new-class-name').value.trim();
+            if(!name) return faseehClassMessage('teacher-create-class-message','اكتب اسم الفصل أولًا.',true);
+            const code=(()=>{const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;})();
+            const {data,error}=await faseehSupabase.from('faseeh_classes').insert({teacher_id:faseehCurrentUser.id,class_name:name,class_code:code}).select('*').single();
+            if(error) return faseehClassMessage('teacher-create-class-message','تعذر إنشاء الفصل: '+error.message,true);
+            document.getElementById('teacher-new-class-name').value='';
+            faseehClassMessage('teacher-create-class-message','تم إنشاء الفصل. رمز الانضمام: '+data.class_code);
+            await loadTeacherClassroom();
+        }
+        async function loadTeacherClassroom() {
+            const {data:classes,error}=await faseehSupabase.from('faseeh_classes').select('*').eq('teacher_id',faseehCurrentUser.id).order('created_at',{ascending:false});
+            if(error) { document.getElementById('teacher-class-list').innerHTML='<p class="text-red-600 text-sm">تعذر تحميل الفصول. تأكد من تشغيل ملف SQL.</p>'; return; }
+            faseehTeacherClasses=classes||[];
+            const html=faseehTeacherClasses.length?faseehTeacherClasses.map(c=>`<button onclick="selectFaseehClass('${c.id}')" class="w-full text-right p-3 rounded-xl border ${faseehSelectedClassId===c.id?'border-brand-emerald bg-emerald-50':'border-slate-200 bg-slate-50'}"><b>${faseehEscape(c.class_name)}</b><span class="block text-xs text-slate-500 mt-1" dir="ltr">${faseehEscape(c.class_code)}</span></button>`).join(''):'<p class="text-sm text-slate-500">أنشئ أول فصل لتبدأ.</p>';
+            document.getElementById('teacher-class-list').innerHTML=html;
+            ['teacher-alert-class','teacher-assignment-class'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">اختر الفصل</option>'+faseehTeacherClasses.map(c=>`<option value="${c.id}">${faseehEscape(c.class_name)}</option>`).join('');});
+            if(!faseehSelectedClassId && faseehTeacherClasses.length) faseehSelectedClassId=faseehTeacherClasses[0].id;
+            if(faseehSelectedClassId && faseehTeacherClasses.some(c=>c.id===faseehSelectedClassId)) await selectFaseehClass(faseehSelectedClassId);
+            await loadTeacherNotifications();
+        }
+        async function selectFaseehClass(classId) {
+            faseehSelectedClassId=classId; const c=faseehTeacherClasses.find(x=>x.id===classId); if(!c)return;
+            document.getElementById('teacher-selected-class-caption').textContent=c.class_name+' • رمز الانضمام: '+c.class_code;
+            const {data:members,error}=await faseehSupabase.from('faseeh_class_members').select('student_id,joined_at').eq('class_id',classId).order('joined_at',{ascending:true});
+            if(error) {document.getElementById('teacher-class-detail').innerHTML='<p class="text-red-600">تعذر تحميل الطلاب: '+faseehEscape(error.message)+'</p>';return;}
+            const ids=(members||[]).map(m=>m.student_id);
+            let profiles=[]; if(ids.length){const r=await faseehSupabase.from('student_profiles').select('id,display_name,xp,level,completed_lessons').in('id',ids);if(!r.error)profiles=r.data||[];}
+            const assignmentsResult=await faseehSupabase.from('faseeh_assignments').select('*').eq('class_id',classId).order('created_at',{ascending:false});
+            const assignments=assignmentsResult.data||[]; faseehClassAssignmentsCache[classId]=assignments;
+            let submissions=[]; if(assignments.length){const r=await faseehSupabase.from('faseeh_assignment_submissions').select('*').in('assignment_id',assignments.map(a=>a.id));if(!r.error)submissions=r.data||[];}
+            const eventsResult=ids.length?await faseehSupabase.from('faseeh_activity_events').select('student_id,event_type,detail,score,created_at').in('student_id',ids).order('created_at',{ascending:false}).limit(100):{data:[]};
+            const profilesById=Object.fromEntries(profiles.map(p=>[p.id,p]));
+            const submitted=new Set(submissions.filter(x=>x.status==='submitted').map(x=>x.assignment_id+':'+x.student_id));
+            const quizEvents=(eventsResult.data||[]).filter(e=>e.event_type==='quiz_completed');
+            const studentsHtml=(members||[]).map(m=>{const p=profilesById[m.student_id]||{};const done=assignments.filter(a=>submitted.has(a.id+':'+m.student_id)).length;const quiz=quizEvents.filter(e=>e.student_id===m.student_id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];return `<tr class="border-t"><td class="p-3 font-bold">${faseehEscape(p.display_name||'طالب')}</td><td class="p-3">${Number(p.xp)||0} XP • المستوى ${Number(p.level)||1}</td><td class="p-3">${done}/${assignments.length} واجب</td><td class="p-3">${quiz?faseehEscape(quiz.score)+'%':'لم يختبر بعد'}</td><td class="p-3"><button onclick="sendIndividualFaseehAlert('${m.student_id}')" class="text-xs text-brand-emerald font-bold">تنبيه</button></td></tr>`;}).join('');
+            document.getElementById('teacher-class-detail').innerHTML=`<div class="flex flex-wrap gap-3 text-sm"><span class="bg-slate-100 rounded-lg px-3 py-2">${members.length} طالب</span><span class="bg-slate-100 rounded-lg px-3 py-2">${assignments.length} مهمة</span><span class="bg-slate-100 rounded-lg px-3 py-2">${quizEvents.length} محاولة اختبار مسجلة</span></div><div class="overflow-x-auto"><table class="w-full text-sm text-right"><thead class="bg-slate-50"><tr><th class="p-3">الطالب</th><th class="p-3">التقدم</th><th class="p-3">الواجبات</th><th class="p-3">آخر اختبار</th><th class="p-3">إجراء</th></tr></thead><tbody>${studentsHtml||'<tr><td colspan="5" class="p-4 text-center text-slate-500">لم ينضم طلاب إلى هذا الفصل بعد.</td></tr>'}</tbody></table></div><div class="border-t pt-3"><h4 class="font-black mb-2">المهام المنشورة</h4>${assignments.map(a=>`<div class="p-3 bg-slate-50 rounded-xl mb-2"><b>${faseehEscape(a.title)}</b><p class="text-xs text-slate-500">${a.assignment_type==='homework'?'واجب منزلي':'استعداد لاختبار'} • ${submissions.filter(x=>x.assignment_id===a.id&&x.status==='submitted').length}/${members.length} مكتمل</p></div>`).join('')||'<p class="text-sm text-slate-500">لا توجد مهام بعد.</p>'}</div>`;
+            faseehClassMembersCache[classId]=members||[];
+            document.getElementById('teacher-total-students').textContent=String(Object.values(faseehClassMembersCache).reduce((n,a)=>n+a.length,0));
+            document.getElementById('teacher-homework-done').textContent=String(submissions.filter(x=>x.status==='submitted').length);
+            document.getElementById('teacher-quiz-attempts').textContent=String(quizEvents.length);
+            document.getElementById('teacher-average-xp').textContent=String(profiles.length?Math.round(profiles.reduce((n,p)=>n+(Number(p.xp)||0),0)/profiles.length):0);
+            const alertStudent=document.getElementById('teacher-alert-student'); if(alertStudent)alertStudent.innerHTML='<option value="">كل طلاب الفصل</option>'+members.map(m=>`<option value="${m.student_id}">${faseehEscape(profilesById[m.student_id]?.display_name||'طالب')}</option>`).join('');
+        }
+        async function joinFaseehClass() {
+            if(!faseehCurrentUser) return; const code=document.getElementById('student-join-code').value.trim().toUpperCase();
+            if(!code)return faseehClassMessage('student-join-message','اكتب رمز الفصل.',true);
+            const {data,error}=await faseehSupabase.rpc('join_faseeh_class_by_code',{p_class_code:code});
+            if(error)return faseehClassMessage('student-join-message','تعذر الانضمام: '+error.message,true);
+            faseehClassMessage('student-join-message','تم الانضمام إلى الفصل بنجاح!'); document.getElementById('student-join-code').value=''; await loadStudentClassroom();
+        }
+        async function loadStudentClassroom() {
+            const {data:members,error}=await faseehSupabase.from('faseeh_class_members').select('class_id,joined_at').eq('student_id',faseehCurrentUser.id);
+            if(error){document.getElementById('student-class-list').textContent='تعذر تحميل الفصول.';return;}
+            const ids=(members||[]).map(m=>m.class_id); let classes=[];if(ids.length){const r=await faseehSupabase.from('faseeh_classes').select('id,class_name,class_code,teacher_id').in('id',ids);if(!r.error)classes=r.data||[];}
+            document.getElementById('student-class-list').innerHTML=classes.map(c=>`<div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl"><b>${faseehEscape(c.class_name)}</b><p class="text-xs text-slate-500">رمز الفصل: ${faseehEscape(c.class_code)}</p></div>`).join('')||'<p class="text-sm text-slate-500">لم تنضم إلى فصل بعد.</p>';
+            const {data:assignments}=ids.length?await faseehSupabase.from('faseeh_assignments').select('*').in('class_id',ids).order('created_at',{ascending:false}):{data:[]};
+            const {data:subs}=await faseehSupabase.from('faseeh_assignment_submissions').select('*').eq('student_id',faseehCurrentUser.id); const submitted=new Set((subs||[]).filter(x=>x.status==='submitted').map(x=>x.assignment_id));
+            document.getElementById('student-assignment-list').innerHTML=(assignments||[]).map(a=>`<div class="p-4 rounded-xl border ${submitted.has(a.id)?'bg-emerald-50 border-emerald-200':'bg-amber-50 border-amber-200'}"><div class="flex justify-between gap-2"><b>${faseehEscape(a.title)}</b><span class="text-xs">${submitted.has(a.id)?'مكتمل':'مطلوب'}</span></div><p class="text-sm text-slate-600 mt-1">${faseehEscape(a.description||'')}</p>${a.due_at?`<p class="text-xs text-slate-500 mt-1">موعد التسليم: ${new Date(a.due_at).toLocaleString('ar-EG')}</p>`:''}${submitted.has(a.id)?'':`<button onclick="completeFaseehAssignment('${a.id}')" class="mt-3 px-4 py-2 rounded-lg bg-brand-emerald text-white text-xs font-bold">تحديد كمكتمل</button>`}</div>`).join('')||'<p class="text-sm text-slate-500">لا توجد واجبات منشورة.</p>';
+            await loadStudentNotifications();
+        }
+        async function completeFaseehAssignment(id) {
+            const {error}=await faseehSupabase.from('faseeh_assignment_submissions').upsert({assignment_id:id,student_id:faseehCurrentUser.id,status:'submitted',submitted_at:new Date().toISOString()},{onConflict:'assignment_id,student_id'});
+            if(error){alert('تعذر حفظ إكمال المهمة: '+error.message);return;}
+            await recordFaseehActivity('homework_completed',id,null); await loadStudentClassroom();
+        }
+        async function sendFaseehTeacherAlert() {
+            const classId=document.getElementById('teacher-alert-class').value;const studentId=document.getElementById('teacher-alert-student').value||null;const title=document.getElementById('teacher-alert-title').value.trim();const body=document.getElementById('teacher-alert-body').value.trim();
+            if(!classId||!title||!body)return faseehClassMessage('teacher-alert-message','اختر الفصل واكتب العنوان والرسالة.',true);
+            const {data,error}=await faseehSupabase.rpc('teacher_send_faseeh_alert',{p_class_id:classId,p_title:title,p_body:body,p_student_id:studentId});
+            if(error)return faseehClassMessage('teacher-alert-message','تعذر إرسال التنبيه: '+error.message,true);
+            document.getElementById('teacher-alert-title').value='';document.getElementById('teacher-alert-body').value='';faseehClassMessage('teacher-alert-message',`تم إرسال التنبيه إلى ${data} طالب.`);
+        }
+        async function sendIndividualFaseehAlert(studentId) {
+            const classId=faseehSelectedClassId;const title=prompt('عنوان التنبيه للطالب:');if(!title)return;const body=prompt('اكتب رسالة التنبيه:');if(!body)return;
+            const {error}=await faseehSupabase.rpc('teacher_send_faseeh_alert',{p_class_id:classId,p_title:title,p_body:body,p_student_id:studentId});if(error)alert(error.message);else alert('تم إرسال التنبيه للطالب.');
+        }
+        async function createFaseehAssignment() {
+            const classId=document.getElementById('teacher-assignment-class').value;const title=document.getElementById('teacher-assignment-title').value.trim();const description=document.getElementById('teacher-assignment-description').value.trim();const type=document.getElementById('teacher-assignment-type').value;const due=document.getElementById('teacher-assignment-due').value;
+            if(!classId||!title)return faseehClassMessage('teacher-assignment-message','اختر الفصل واكتب عنوان المهمة.',true);
+            const {error}=await faseehSupabase.from('faseeh_assignments').insert({class_id:classId,teacher_id:faseehCurrentUser.id,title,description,assignment_type:type,due_at:due?new Date(due).toISOString():null});
+            if(error)return faseehClassMessage('teacher-assignment-message','تعذر نشر المهمة: '+error.message,true);
+            document.getElementById('teacher-assignment-title').value='';document.getElementById('teacher-assignment-description').value='';faseehClassMessage('teacher-assignment-message','تم نشر المهمة وإرسال إشعار للطلاب.');await selectFaseehClass(classId);
+        }
+        async function loadStudentNotifications() {
+            const {data,error}=await faseehSupabase.from('faseeh_notifications').select('*').eq('recipient_user_id',faseehCurrentUser.id).order('created_at',{ascending:false}).limit(30);
+            const box=document.getElementById('student-notification-list');if(!box)return;if(error){box.textContent='تعذر تحميل التنبيهات.';return;}
+            box.innerHTML=(data||[]).map(n=>`<button onclick="markFaseehNotificationRead('${n.id}')" class="w-full text-right p-3 rounded-xl border ${n.is_read?'bg-slate-50 border-slate-200':'bg-amber-50 border-amber-200'}"><div class="flex justify-between gap-2"><b>${faseehEscape(n.title)}</b><span class="text-xs text-slate-400">${new Date(n.created_at).toLocaleString('ar-EG')}</span></div><p class="text-sm text-slate-600 mt-1">${faseehEscape(n.body)}</p>${n.is_read?'':'<span class="text-xs text-amber-700 font-bold">جديد • اضغط لتمييزه كمقروء</span>'}</button>`).join('')||'<p class="text-sm text-slate-500">لا توجد تنبيهات حتى الآن.</p>';
+        }
+        async function loadTeacherNotifications() {
+            const {data,error}=await faseehSupabase.from('faseeh_notifications').select('*').eq('recipient_user_id',faseehCurrentUser.id).order('created_at',{ascending:false}).limit(50);const box=document.getElementById('teacher-notification-list');if(!box)return;if(error){box.textContent='تعذر تحميل النشاط والتنبيهات.';return;}
+            box.innerHTML=(data||[]).map(n=>`<div class="p-3 rounded-xl border ${n.is_read?'bg-slate-50 border-slate-200':'bg-amber-50 border-amber-200'}"><div class="flex justify-between gap-2"><b>${faseehEscape(n.title)}</b><span class="text-xs text-slate-400">${new Date(n.created_at).toLocaleString('ar-EG')}</span></div><p class="text-sm text-slate-600 mt-1">${faseehEscape(n.body)}</p></div>`).join('')||'<p class="text-sm text-slate-500">لا توجد تنبيهات جديدة.</p>';
+        }
+        async function markFaseehNotificationRead(id) {
+            const {error}=await faseehSupabase.from('faseeh_notifications').update({is_read:true}).eq('id',id);if(error)console.warn(error);await loadStudentNotifications();
         }
 
         /* ==========================================================================
@@ -3071,7 +3306,7 @@
             }
 
             state.currentSection = sectionId;
-            const sections = ['home', 'units', 'lesson-viewer', 'grammar', 'teacher', 'games', 'exams', 'dashboard', 'leaderboard', 'profile', 'account'];
+            const sections = ['home', 'units', 'lesson-viewer', 'grammar', 'teacher', 'classes', 'games', 'exams', 'dashboard', 'leaderboard', 'profile', 'account'];
             sections.forEach(s => {
                 const el = document.getElementById(`section-${s}`);
                 if (el) el.classList.add('hidden');
@@ -3081,6 +3316,7 @@
             if (target) target.classList.remove('hidden');
             if (sectionId === 'leaderboard') loadFaseehLeaderboard();
             if (sectionId === 'profile') renderStudentProfile();
+            if (sectionId === 'classes') loadFaseehClassroom();
 
             // Scroll top smooth
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3407,7 +3643,7 @@
             const lesson=state.activeLesson; if(!lesson) return;
             const bank=BOOK2_QUIZ_BANK[lesson.id] || (lesson.exercises||[]).concat(lesson.quiz||[]).slice(0,5);
             let score=0; bank.forEach((q,i)=>{const chosen=document.querySelector(`input[name="book2q_${i}"]:checked`); if(chosen&&Number(chosen.value)===q.ans) score++;});
-            const pct=Math.round(score/bank.length*100); const box=document.getElementById('book2-quiz-result'); box.classList.remove('hidden');
+            const pct=Math.round(score/bank.length*100); recordFaseehActivity('quiz_completed', `كتاب الأداءات والتقييمات • ${lesson.title}`, pct); const box=document.getElementById('book2-quiz-result'); box.classList.remove('hidden');
             if(pct>=60){box.className='mt-6 p-5 rounded-2xl text-center border-2 bg-emerald-50 border-emerald-300 text-emerald-900'; box.innerHTML=`<h4 class="text-xl font-black">أحسنت! ${pct}% 🎉</h4><p>إجابات صحيحة: ${score} من ${bank.length}</p><p>حصلت على 20 XP لمجهودك!</p>`; addXP(20);}
             else {box.className='mt-6 p-5 rounded-2xl text-center border-2 bg-amber-50 border-amber-300 text-amber-900'; box.innerHTML=`<h4 class="text-xl font-black">نتيجتك ${pct}% — حاول مرة أخرى 💪</h4><p>إجابات صحيحة: ${score} من ${bank.length}</p>`;}
         }
@@ -3572,6 +3808,7 @@
             });
 
             const resBox = document.getElementById('quiz-result-box');
+            recordFaseehActivity('quiz_completed', `اختبار الدرس • ${state.activeLesson.title}`, Math.round(score));
             resBox.classList.remove('hidden');
 
             if (score >= 50) {
@@ -3582,6 +3819,7 @@
                 `;
                 addXP(50);
                 if (!state.completedLessons.includes(state.activeLesson.id)) {
+                    recordFaseehActivity('lesson_completed', state.activeLesson.title, Math.round(score));
                     state.completedLessons.push(state.activeLesson.id);
                     saveStateToStorage();
                     saveStudentProgressToCloud();
@@ -3929,6 +4167,9 @@ restoreFaseehHistory();
            11. EDUCATIONAL GAMES HUB
            ========================================================================== */
         function launchGame(gameType) {
+            faseehActiveGameType = gameType;
+            faseehGameCorrectCount = 0;
+            recordFaseehActivity('game_started', gameType, null);
             const arena = document.getElementById('game-arena');
             arena.classList.remove('hidden');
 
@@ -4029,6 +4270,7 @@ restoreFaseehHistory();
                 feedback.textContent = 'صحيح! أحسنت 👏';
                 document.getElementById('vocab-game-progress').textContent = `${vocabMatched.size} / 5 توصيلات صحيحة`;
                 if (vocabMatched.size === VOCAB_GAME_PAIRS.length) {
+                    recordFaseehActivity('game_completed', 'vocab', 100);
                     addXP(30); checkBadgeEarned('b3');
                     feedback.textContent = 'ممتاز! أكملت جميع الكلمات وحصلت على 30 XP 🎉';
                 }
@@ -4085,6 +4327,7 @@ restoreFaseehHistory();
         function nextSpellingRound() {
             spellingRound++;
             if (spellingRound >= SPELLING_GAME_ROUNDS.length) {
+                recordFaseehActivity('game_completed', 'spelling', Math.round(spellingScore / SPELLING_GAME_ROUNDS.length * 100));
                 addXP(spellingScore * 5); checkBadgeEarned('b4');
                 document.getElementById('game-arena').innerHTML = `<div class="text-center space-y-4"><h3 class="text-3xl font-black text-brand-emerald">انتهت اللعبة! 🎉</h3><p class="text-lg font-bold">أجبت إجابة صحيحة عن ${spellingScore} من 5</p><p class="font-bold">حصلت على ${spellingScore * 5} XP</p><button onclick="closeActiveGame()" class="px-6 py-3 gold-gradient font-black rounded-xl">العودة للألعاب</button></div>`;
                 return;
@@ -4150,6 +4393,7 @@ restoreFaseehHistory();
         function nextBuilderRound() {
             builderRound++;
             if (builderRound >= SENTENCE_BUILDER_ROUNDS.length) {
+                recordFaseehActivity('game_completed', 'builder', 100);
                 addXP(40); checkBadgeEarned('b2');
                 document.getElementById('game-arena').innerHTML = `<div class="text-center space-y-4"><h3 class="text-3xl font-black text-brand-emerald">أحسنت يا مهندس الجمل! 🎉</h3><p class="font-bold">أكملت ترتيب جميع الجمل وحصلت على 40 XP.</p><button onclick="closeActiveGame()" class="px-6 py-3 gold-gradient font-black rounded-xl">العودة للألعاب</button></div>`;
                 return;
@@ -4159,6 +4403,8 @@ restoreFaseehHistory();
         function closeActiveGame() { document.getElementById('game-arena').classList.add('hidden'); }
 
         let currentGameWordIndex = 0;
+        let faseehActiveGameType = null;
+        let faseehGameCorrectCount = 0;
         const GRAMMAR_GAME_WORDS = [
             { word: "القَاهِرَةُ", type: "marifa" },
             { word: "كِتَابٌ", type: "nakira" },
@@ -4172,6 +4418,8 @@ restoreFaseehHistory();
             const feedback = document.getElementById('g-feedback');
 
             if (choice === current.type) {
+                faseehGameCorrectCount++;
+                if (faseehGameCorrectCount === 5) recordFaseehActivity('game_completed', 'grammar', 100);
                 feedback.className = "text-sm font-bold text-emerald-600";
                 feedback.innerText = "إجابة صحيحة! أحسنت 👏 (+10 XP)";
                 addXP(10);
@@ -4641,7 +4889,7 @@ restoreFaseehHistory();
                 const { data, error } = await faseehSupabase.from("student_profiles").update({
                     display_name: displayName,
                     avatar_emoji: faseehSelectedAvatar
-                }).eq("id", faseehCurrentUser.id).select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days").single();
+                }).eq("id", faseehCurrentUser.id).select("id, display_name, grade, xp, level, avatar_emoji, completed_lessons, earned_badges, last_activity_date, current_streak, longest_streak, activity_days, account_role").single();
                 if (error) throw error;
                 faseehCurrentProfile = data;
                 showSignedInAccount(faseehCurrentUser, data);
