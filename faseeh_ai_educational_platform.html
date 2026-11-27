@@ -1071,7 +1071,7 @@
                     </div>
                 </div>
                 <div class="grid lg:grid-cols-2 gap-5">
-                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm"><div class="flex items-center justify-between mb-4"><h3 class="text-xl font-black text-brand-dark">واجباتي</h3><span class="text-xs text-slate-400">من معلميك</span></div><div id="student-assignment-list" class="space-y-3"><p class="text-sm text-slate-500">لا توجد واجبات.</p></div></div>
+                    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm"><div class="flex items-center justify-between mb-4"><h3 class="text-xl font-black text-brand-dark">واجباتي</h3><span class="text-xs text-slate-400">من معلميك</span></div><div id="student-assignment-list" class="space-y-3"><p class="text-sm text-slate-500">لا توجد واجبات.</p></div><p class="text-xs text-slate-400">زر إتمام المهمة يسجل حالة التسليم داخل المنصة؛ لا يرفع صورة أو ملف إجابة.</p></div>
                     <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm"><div class="flex items-center justify-between mb-4"><h3 class="text-xl font-black text-brand-dark">صندوق التنبيهات</h3><button onclick="loadFaseehClassroom()" class="text-xs font-bold text-brand-emerald">تحديث</button></div><div id="student-notification-list" class="space-y-3"><p class="text-sm text-slate-500">لا توجد تنبيهات.</p></div></div>
                 </div>
             <div class="bg-white border rounded-3xl p-6 shadow-sm"><h3 class="text-xl font-black text-brand-dark mb-4">درجات الشهر</h3><button onclick="loadStudentMonthlyGrades()" class="text-xs text-brand-emerald font-bold mb-2">تحديث الدرجات</button><div id="student-monthly-grades" class="space-y-3"><p class="text-sm text-slate-500">ستظهر درجاتك بعد إعلانها من المدرس.</p></div></div>
@@ -1554,9 +1554,21 @@
             faseehTeacherClasses=classes||[];
             const html=faseehTeacherClasses.length?faseehTeacherClasses.map(c=>`<button onclick="selectFaseehClass('${c.id}')" class="w-full text-right p-3 rounded-xl border ${faseehSelectedClassId===c.id?'border-brand-emerald bg-emerald-50':'border-slate-200 bg-slate-50'}"><b>${faseehEscape(c.class_name)}</b><span class="block text-xs text-slate-500 mt-1" dir="ltr">${faseehEscape(c.class_code)}</span></button>`).join(''):'<p class="text-sm text-slate-500">أنشئ أول فصل لتبدأ.</p>';
             document.getElementById('teacher-class-list').innerHTML=html;
-            ['teacher-alert-class','teacher-assignment-class','teacher-grade-class'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='<option value="">اختر الفصل</option>'+faseehTeacherClasses.map(c=>`<option value="${c.id}">${faseehEscape(c.class_name)}</option>`).join('');});
+            ['teacher-alert-class','teacher-assignment-class','teacher-grade-class'].forEach(id=>{
+                const el=document.getElementById(id);
+                if(el) {
+                    el.innerHTML='<option value="">اختر الفصل</option>'+faseehTeacherClasses.map(c=>`<option value="${c.id}">${faseehEscape(c.class_name)}</option>`).join('');
+                }
+            });
             if(!faseehSelectedClassId && faseehTeacherClasses.length) faseehSelectedClassId=faseehTeacherClasses[0].id;
-            if(faseehSelectedClassId && faseehTeacherClasses.some(c=>c.id===faseehSelectedClassId)) await selectFaseehClass(faseehSelectedClassId);
+            if(faseehSelectedClassId && faseehTeacherClasses.some(c=>c.id===faseehSelectedClassId)) {
+                ['teacher-alert-class','teacher-assignment-class','teacher-grade-class'].forEach(id=>{
+                    const el=document.getElementById(id);
+                    if(el) el.value=faseehSelectedClassId;
+                });
+                await selectFaseehClass(faseehSelectedClassId);
+                await loadGradeStudentOptions();
+            }
             await loadTeacherNotifications();
         }
         async function selectFaseehClass(classId) {
@@ -1576,7 +1588,7 @@
             const studentsHtml=(members||[]).map(m=>{const p=profilesById[m.student_id]||{};const done=assignments.filter(a=>submitted.has(a.id+':'+m.student_id)).length;const quiz=quizEvents.filter(e=>e.student_id===m.student_id).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0];return `<tr class="border-t"><td class="p-3 font-bold">${faseehEscape(p.display_name||'طالب')}</td><td class="p-3">${Number(p.xp)||0} XP • المستوى ${Number(p.level)||1}</td><td class="p-3">${done}/${assignments.length} واجب</td><td class="p-3">${quiz?faseehEscape(quiz.score)+'%':'لم يختبر بعد'}</td><td class="p-3"><button onclick="sendIndividualFaseehAlert('${m.student_id}')" class="text-xs text-brand-emerald font-bold">تنبيه</button></td></tr>`;}).join('');
             const activityNames={game_started:'بدأ لعبة',game_completed:'أنهى لعبة',quiz_completed:'أنهى اختبارًا',lesson_completed:'أكمل درسًا',homework_completed:'أكمل واجبًا'};
             const activityHtml=(eventsResult.data||[]).slice(0,12).map(e=>{const studentName=profilesById[e.student_id]?.display_name||'طالب';const eventLabel=activityNames[e.event_type]||e.event_type;const scoreText=e.score!==null&&e.score!==undefined?` • ${faseehEscape(e.score)}%`:'';return `<div class="p-3 rounded-xl border bg-slate-50"><div class="flex flex-wrap justify-between gap-2"><b>${faseehEscape(studentName)} — ${faseehEscape(eventLabel)}</b><span class="text-xs text-slate-400">${new Date(e.created_at).toLocaleString('ar-EG')}</span></div><p class="text-sm text-slate-600 mt-1">${faseehEscape(e.detail||'نشاط داخل فصيح AI')}${scoreText}</p></div>`;}).join('')||'<p class="text-sm text-slate-500">لا يوجد نشاط مسجل بعد.</p>';
-            document.getElementById('teacher-class-detail').innerHTML=`<div class="flex flex-wrap gap-3 text-sm"><span class="bg-slate-100 rounded-lg px-3 py-2">${members.length} طالب</span><span class="bg-slate-100 rounded-lg px-3 py-2">${assignments.length} مهمة</span><span class="bg-slate-100 rounded-lg px-3 py-2">${quizEvents.length} محاولة اختبار مسجلة</span></div><div class="overflow-x-auto"><table class="w-full text-sm text-right"><thead class="bg-slate-50"><tr><th class="p-3">الطالب</th><th class="p-3">التقدم</th><th class="p-3">الواجبات</th><th class="p-3">آخر اختبار</th><th class="p-3">إجراء</th></tr></thead><tbody>${studentsHtml||'<tr><td colspan="5" class="p-4 text-center text-slate-500">لم ينضم طلاب إلى هذا الفصل بعد.</td></tr>'}</tbody></table></div><div class="border-t pt-3"><h4 class="font-black mb-2">المهام المنشورة</h4>${assignments.map(a=>`<div class="p-3 bg-slate-50 rounded-xl mb-2"><b>${faseehEscape(a.title)}</b><p class="text-xs text-slate-500">${a.assignment_type==='homework'?'واجب منزلي':'استعداد لاختبار'} • ${submissions.filter(x=>x.assignment_id===a.id&&x.status==='submitted').length}/${members.length} مكتمل</p></div>`).join('')||'<p class="text-sm text-slate-500">لا توجد مهام بعد.</p>'}</div><div class="border-t pt-4"><h4 class="font-black mb-3">آخر نشاط مباشر للطلاب</h4><div class="space-y-2">${activityHtml}</div></div>`;
+            document.getElementById('teacher-class-detail').innerHTML=`<div class="flex flex-wrap gap-3 text-sm"><span class="bg-slate-100 rounded-lg px-3 py-2">${members.length} طالب</span><span class="bg-slate-100 rounded-lg px-3 py-2">${assignments.length} مهمة</span><span class="bg-slate-100 rounded-lg px-3 py-2">${quizEvents.length} محاولة اختبار مسجلة</span></div><div class="overflow-x-auto"><table class="w-full text-sm text-right"><thead class="bg-slate-50"><tr><th class="p-3">الطالب</th><th class="p-3">التقدم</th><th class="p-3">الواجبات</th><th class="p-3">آخر اختبار</th><th class="p-3">إجراء</th></tr></thead><tbody>${studentsHtml||'<tr><td colspan="5" class="p-4 text-center text-slate-500">لم ينضم طلاب إلى هذا الفصل بعد.</td></tr>'}</tbody></table></div><div class="border-t pt-3"><h4 class="font-black mb-2">المهام المنشورة</h4>${assignments.map(a=>`<div class="p-3 bg-slate-50 rounded-xl mb-2"><b>${faseehEscape(a.title)}</b><p class="text-xs text-slate-500">${a.assignment_type==='quiz'?'استعداد لاختبار':'واجب منزلي'} • ${submissions.filter(x=>x.assignment_id===a.id&&x.status==='submitted').length}/${members.length} تم التسليم</p>${a.due_at?`<p class="text-xs text-slate-400 mt-1">موعد التسليم: ${new Date(a.due_at).toLocaleString('ar-EG')}</p>`:''}</div>`).join('')||'<p class="text-sm text-slate-500">لا توجد مهام بعد.</p>'}</div><div class="border-t pt-4"><h4 class="font-black mb-3">آخر نشاط مباشر للطلاب</h4><div class="space-y-2">${activityHtml}</div></div>`;
             faseehClassMembersCache[classId]=members||[];
             document.getElementById('teacher-total-students').textContent=String(Object.values(faseehClassMembersCache).reduce((n,a)=>n+a.length,0));
             document.getElementById('teacher-homework-done').textContent=String(submissions.filter(x=>x.status==='submitted').length);
@@ -1598,14 +1610,30 @@
             document.getElementById('student-class-list').innerHTML=classes.map(c=>`<div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl"><b>${faseehEscape(c.class_name)}</b><p class="text-xs text-slate-500">رمز الفصل: ${faseehEscape(c.class_code)}</p></div>`).join('')||'<p class="text-sm text-slate-500">لم تنضم إلى فصل بعد.</p>';
             const {data:assignments}=ids.length?await faseehSupabase.from('faseeh_assignments').select('*').in('class_id',ids).order('created_at',{ascending:false}):{data:[]};
             const {data:subs}=await faseehSupabase.from('faseeh_assignment_submissions').select('*').eq('student_id',faseehCurrentUser.id); const submitted=new Set((subs||[]).filter(x=>x.status==='submitted').map(x=>x.assignment_id));
-            document.getElementById('student-assignment-list').innerHTML=(assignments||[]).map(a=>`<div class="p-4 rounded-xl border ${submitted.has(a.id)?'bg-emerald-50 border-emerald-200':'bg-amber-50 border-amber-200'}"><div class="flex justify-between gap-2"><b>${faseehEscape(a.title)}</b><span class="text-xs">${submitted.has(a.id)?'مكتمل':'مطلوب'}</span></div><p class="text-sm text-slate-600 mt-1">${faseehEscape(a.description||'')}</p>${a.due_at?`<p class="text-xs text-slate-500 mt-1">موعد التسليم: ${new Date(a.due_at).toLocaleString('ar-EG')}</p>`:''}${submitted.has(a.id)?'':`<button onclick="completeFaseehAssignment('${a.id}')" class="mt-3 px-4 py-2 rounded-lg bg-brand-emerald text-white text-xs font-bold">تحديد كمكتمل</button>`}</div>`).join('')||'<p class="text-sm text-slate-500">لا توجد واجبات منشورة.</p>';
+            document.getElementById('student-assignment-list').innerHTML=(assignments||[]).map(a=>`<div class="p-4 rounded-xl border ${submitted.has(a.id)?'bg-emerald-50 border-emerald-200':'bg-amber-50 border-amber-200'}"><div class="flex flex-wrap justify-between gap-2"><b>${faseehEscape(a.title)}</b><span class="text-xs">${submitted.has(a.id)?'تم التسليم':'مطلوب'}</span></div><p class="text-xs text-slate-500 mt-1">${a.assignment_type==='quiz'?'استعداد لاختبار':'واجب منزلي'}</p><p class="text-sm text-slate-600 mt-1">${faseehEscape(a.description||'')}</p>${a.due_at?`<p class="text-xs text-slate-500 mt-1">موعد التسليم: ${new Date(a.due_at).toLocaleString('ar-EG')}</p>`:''}${submitted.has(a.id)?'':`<button onclick="completeFaseehAssignment('${a.id}')" class="mt-3 px-4 py-2 rounded-lg bg-brand-emerald text-white text-xs font-bold">تأكيد إتمام المهمة</button>`}</div>`).join('')||'<p class="text-sm text-slate-500">لا توجد واجبات منشورة.</p>';
             await loadStudentMonthlyGrades();
             await loadStudentNotifications();
         }
         async function completeFaseehAssignment(id) {
-            const {error}=await faseehSupabase.from('faseeh_assignment_submissions').upsert({assignment_id:id,student_id:faseehCurrentUser.id,status:'submitted',submitted_at:new Date().toISOString()},{onConflict:'assignment_id,student_id'});
-            if(error){alert('تعذر حفظ إكمال المهمة: '+error.message);return;}
-            await recordFaseehActivity('homework_completed',id,null); await loadStudentClassroom();
+            if(!faseehCurrentUser) return;
+            const {data:existing,error:lookupError}=await faseehSupabase
+                .from('faseeh_assignment_submissions')
+                .select('assignment_id,status')
+                .eq('assignment_id',id)
+                .eq('student_id',faseehCurrentUser.id)
+                .maybeSingle();
+            if(lookupError){alert('تعذر التحقق من حالة المهمة: '+lookupError.message);return;}
+            if(existing?.status==='submitted'){alert('تم تسجيل تسليم هذه المهمة من قبل.');return;}
+            if(existing){alert('يوجد سجل سابق لهذه المهمة. تواصل مع المعلم لتحديثه.');return;}
+            const {error}=await faseehSupabase.from('faseeh_assignment_submissions').insert({
+                assignment_id:id,
+                student_id:faseehCurrentUser.id,
+                status:'submitted',
+                submitted_at:new Date().toISOString()
+            });
+            if(error){alert('تعذر حفظ تسليم المهمة: '+error.message);return;}
+            await recordFaseehActivity('homework_completed',id,null);
+            await loadStudentClassroom();
         }
         async function sendFaseehTeacherAlert() {
             const classId=document.getElementById('teacher-alert-class').value;const studentId=document.getElementById('teacher-alert-student').value||null;const title=document.getElementById('teacher-alert-title').value.trim();const body=document.getElementById('teacher-alert-body').value.trim();
@@ -1619,14 +1647,78 @@
             const {error}=await faseehSupabase.rpc('teacher_send_faseeh_alert',{p_class_id:classId,p_title:title,p_body:body,p_student_id:studentId});if(error)alert(error.message);else alert('تم إرسال التنبيه للطالب.');
         }
         async function createFaseehAssignment() {
-            const classId=document.getElementById('teacher-assignment-class').value;const title=document.getElementById('teacher-assignment-title').value.trim();const description=document.getElementById('teacher-assignment-description').value.trim();const type=document.getElementById('teacher-assignment-type').value;const due=document.getElementById('teacher-assignment-due').value;
-            if(!classId||!title)return faseehClassMessage('teacher-assignment-message','اختر الفصل واكتب عنوان المهمة.',true);
-            const {error}=await faseehSupabase.from('faseeh_assignments').insert({class_id:classId,teacher_id:faseehCurrentUser.id,title,description,assignment_type:type,due_at:due?new Date(due).toISOString():null});
-            if(error)return faseehClassMessage('teacher-assignment-message','تعذر نشر المهمة: '+error.message,true);
-            document.getElementById('teacher-assignment-title').value='';document.getElementById('teacher-assignment-description').value='';faseehClassMessage('teacher-assignment-message','تم نشر المهمة وإرسال إشعار للطلاب.');await selectFaseehClass(classId);
+            if (!faseehCurrentUser || faseehCurrentProfile?.account_role !== 'teacher') {
+                return faseehClassMessage('teacher-assignment-message','هذه الخاصية مخصصة للمعلم فقط.',true);
+            }
+            const classId=document.getElementById('teacher-assignment-class').value;
+            const title=document.getElementById('teacher-assignment-title').value.trim();
+            const description=document.getElementById('teacher-assignment-description').value.trim();
+            const type=document.getElementById('teacher-assignment-type').value || 'homework';
+            const due=document.getElementById('teacher-assignment-due').value;
+            if(!classId||!title) return faseehClassMessage('teacher-assignment-message','اختر الفصل واكتب عنوان المهمة.',true);
+            if(!['homework','quiz'].includes(type)) return faseehClassMessage('teacher-assignment-message','نوع المهمة غير صالح.',true);
+
+            const dueAt = due ? new Date(due).toISOString() : null;
+            const {error:insertError}=await faseehSupabase.from('faseeh_assignments').insert({
+                class_id:classId,
+                teacher_id:faseehCurrentUser.id,
+                title,
+                description,
+                assignment_type:type,
+                due_at:dueAt
+            });
+            if(insertError) return faseehClassMessage('teacher-assignment-message','تعذر نشر المهمة: '+insertError.message,true);
+
+            // Publish the assignment first, then notify every student in the selected class.
+            const dueText = dueAt ? new Date(dueAt).toLocaleString('ar-EG') : 'غير محدد';
+            const alertBody = `تم نشر مهمة جديدة في فصلك.\n${description || 'يرجى فتح فصيح لمراجعة تفاصيل المهمة.'}\nموعد التسليم: ${dueText}`;
+            const {data:alertCount,error:alertError}=await faseehSupabase.rpc('teacher_send_faseeh_alert',{
+                p_class_id:classId,
+                p_title:`مهمة جديدة: ${title}`,
+                p_body:alertBody,
+                p_student_id:null
+            });
+
+            document.getElementById('teacher-assignment-title').value='';
+            document.getElementById('teacher-assignment-description').value='';
+            document.getElementById('teacher-assignment-due').value='';
+            if(alertError) {
+                faseehClassMessage('teacher-assignment-message','تم نشر المهمة، لكن تعذر إرسال التنبيه: '+alertError.message,true);
+            } else {
+                faseehClassMessage('teacher-assignment-message',`تم نشر المهمة وإرسال تنبيه إلى ${Number(alertCount)||0} طالب.`);
+            }
+            await selectFaseehClass(classId);
         }
         async function loadGradeStudentOptions(){const classId=document.getElementById('teacher-grade-class').value;const select=document.getElementById('teacher-grade-student');select.innerHTML='<option value="">تحميل...</option>';if(!classId){select.innerHTML='<option value="">اختر الطالب</option>';return;}const {data:members,error}=await faseehSupabase.from('faseeh_class_members').select('student_id').eq('class_id',classId);if(error){select.innerHTML='<option value="">تعذر تحميل الطلاب</option>';return;}const ids=(members||[]).map(m=>m.student_id);let profiles=[];if(ids.length){const q=await faseehSupabase.from('student_profiles').select('id,display_name').in('id',ids);if(!q.error)profiles=q.data||[];}select.innerHTML='<option value="">اختر الطالب</option>'+profiles.map(p=>`<option value="${p.id}">${faseehEscape(p.display_name||'طالب')}</option>`).join('');}
-        async function saveFaseehMonthlyGrade(){if(faseehCurrentProfile?.account_role!=='teacher')return faseehClassMessage('teacher-grade-message','هذه الخاصية للمعلم فقط.',true);const classId=document.getElementById('teacher-grade-class').value,studentId=document.getElementById('teacher-grade-student').value,month=document.getElementById('teacher-grade-month').value.trim(),title=document.getElementById('teacher-grade-title').value.trim(),score=Number(document.getElementById('teacher-grade-score').value),max=Number(document.getElementById('teacher-grade-max').value),reveal=document.getElementById('teacher-grade-reveal').value;if(!classId||!studentId||!month||!title||!Number.isFinite(score)||!Number.isFinite(max)||max<=0||score<0||score>max||!reveal)return faseehClassMessage('teacher-grade-message','أكمل البيانات وتأكد أن الدرجة لا تتجاوز الدرجة النهائية.',true);const revealAt=new Date(reveal).toISOString();if(new Date(revealAt)<=new Date())return faseehClassMessage('teacher-grade-message','حدد موعد ظهور في المستقبل.',true);const {error}=await faseehSupabase.from('faseeh_monthly_grades').insert({class_id:classId,teacher_id:faseehCurrentUser.id,student_id:studentId,month_label:month,assessment_title:title,score,max_score:max,reveal_at:revealAt});if(error)return faseehClassMessage('teacher-grade-message','تعذر حفظ الدرجة: '+error.message,true);faseehClassMessage('teacher-grade-message','تم حفظ الدرجة وجدولة إعلانها.');await loadTeacherMonthlyGrades(classId);}
+        async function saveFaseehMonthlyGrade(){
+            if(!faseehCurrentUser || faseehCurrentProfile?.account_role!=='teacher') return faseehClassMessage('teacher-grade-message','هذه الخاصية للمعلم فقط.',true);
+            const classId=document.getElementById('teacher-grade-class').value;
+            const studentId=document.getElementById('teacher-grade-student').value;
+            const month=document.getElementById('teacher-grade-month').value.trim();
+            const title=document.getElementById('teacher-grade-title').value.trim();
+            const score=Number(document.getElementById('teacher-grade-score').value);
+            const max=Number(document.getElementById('teacher-grade-max').value);
+            const reveal=document.getElementById('teacher-grade-reveal').value;
+            if(!classId||!studentId||!month||!title||!Number.isFinite(score)||!Number.isFinite(max)||max<=0||score<0||score>max||!reveal) {
+                return faseehClassMessage('teacher-grade-message','أكمل البيانات وتأكد أن الدرجة لا تتجاوز الدرجة النهائية.',true);
+            }
+            const {data:membership,error:memberError}=await faseehSupabase
+                .from('faseeh_class_members').select('student_id')
+                .eq('class_id',classId).eq('student_id',studentId).maybeSingle();
+            if(memberError) return faseehClassMessage('teacher-grade-message','تعذر التحقق من عضوية الطالب: '+memberError.message,true);
+            if(!membership) return faseehClassMessage('teacher-grade-message','هذا الطالب ليس عضوًا في الفصل المختار.',true);
+            const revealAt=new Date(reveal).toISOString();
+            if(!Number.isFinite(new Date(revealAt).getTime()) || new Date(revealAt)<=new Date()) {
+                return faseehClassMessage('teacher-grade-message','حدد موعد ظهور صحيحًا في المستقبل.',true);
+            }
+            const {error}=await faseehSupabase.from('faseeh_monthly_grades').insert({
+                class_id:classId,teacher_id:faseehCurrentUser.id,student_id:studentId,
+                month_label:month,assessment_title:title,score,max_score:max,reveal_at:revealAt
+            });
+            if(error) return faseehClassMessage('teacher-grade-message','تعذر حفظ الدرجة: '+error.message,true);
+            faseehClassMessage('teacher-grade-message','تم حفظ الدرجة وجدولة إعلانها.');
+            await loadTeacherMonthlyGrades(classId);
+        }
         async function loadTeacherMonthlyGrades(classId,profilesById={}){const box=document.getElementById('teacher-monthly-grade-list');if(!box||!classId)return;const {data,error}=await faseehSupabase.from('faseeh_monthly_grades').select('*').eq('class_id',classId).order('reveal_at',{ascending:false});if(error){box.textContent='تعذر تحميل الدرجات؛ شغّل SQL الخاص بها.';return;}const gradeIds=[...new Set((data||[]).map(g=>g.student_id))];if(gradeIds.length){const prof=await faseehSupabase.from('student_profiles').select('id,display_name').in('id',gradeIds);if(!prof.error)profilesById={...profilesById,...Object.fromEntries((prof.data||[]).map(p=>[p.id,p]))};}box.innerHTML=(data||[]).map(g=>`<div class="border rounded-xl p-3 bg-slate-50"><b>${faseehEscape(profilesById[g.student_id]?.display_name||'طالب')}</b> — ${faseehEscape(g.month_label)}<p>${faseehEscape(g.assessment_title)}: ${g.score}/${g.max_score}</p><p class="text-xs text-slate-500">${new Date(g.reveal_at).toLocaleString('ar-EG')} • ${new Date(g.reveal_at)>new Date()?'موعد مجدول':'حل موعد الإعلان'}</p></div>`).join('')||'لا توجد درجات بعد.';}
         async function loadStudentMonthlyGrades(){const box=document.getElementById('student-monthly-grades');if(!box||!faseehCurrentUser)return;const {data,error}=await faseehSupabase.from('faseeh_monthly_grades').select('id,month_label,assessment_title,score,max_score,reveal_at').eq('student_id',faseehCurrentUser.id).lte('reveal_at',new Date().toISOString()).order('reveal_at',{ascending:false});if(error){box.textContent='تعذر تحميل درجات الشهر. تحقق من تشغيل SQL.';return;}box.innerHTML=(data||[]).map(g=>`<div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50"><div class="flex justify-between gap-2"><b>${faseehEscape(g.month_label)}</b><span class="font-black text-emerald-700">${g.score} / ${g.max_score}</span></div><p class="mt-1 text-sm">${faseehEscape(g.assessment_title)}</p><p class="text-xs text-slate-500 mt-1">أُعلنت ${new Date(g.reveal_at).toLocaleString('ar-EG')}</p></div>`).join('')||'لم تُعلن درجات بعد.';}
         // Refresh the student's monthly grades periodically so scheduled grades appear shortly after their reveal time.
