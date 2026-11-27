@@ -425,6 +425,9 @@
                     <button onclick="switchStage(4)" id="stage-btn-4" class="stage-tab px-4 py-2 rounded-xl text-xs font-bold transition border flex items-center gap-2 bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
                         <span class="w-5 h-5 rounded-full bg-slate-300 flex items-center justify-center text-[10px]">4</span> الاختبار
                     </button>
+                    <button onclick="switchStage(5)" id="stage-btn-5" class="stage-tab px-4 py-2 rounded-xl text-xs font-bold transition border flex items-center gap-2 bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
+                        <span class="w-5 h-5 rounded-full bg-slate-300 flex items-center justify-center text-[10px]">5</span> تدريبات كتاب الأداءات والتقييمات
+                    </button>
                 </div>
             </div>
 
@@ -522,7 +525,21 @@
                     <div id="quiz-result-box" class="hidden mt-8 p-6 rounded-2xl text-center border-2"></div>
                 </div>
             </div>
+            <!-- STAGE 5: EXTRA QUESTION BANK (BOOK 2) -->
+            <div id="stage-content-5" class="hidden space-y-6">
+                <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+                        <div><h3 class="text-2xl font-black text-brand-dark">تدريبات كتاب الأداءات والتقييمات</h3>
+                        <p class="text-sm text-slate-500 mt-1">أسئلة مرتبطة بهذا الدرس فقط • بنك تدريبات إضافي</p></div>
+                        <span id="book2-quiz-count" class="text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold">أسئلة جديدة</span>
+                    </div>
+                    <div id="book2-quiz-container" class="space-y-5"></div>
+                    <button type="button" onclick="submitBook2Quiz()" class="w-full mt-6 py-4 gold-gradient text-brand-dark font-extrabold text-lg rounded-2xl shadow-lg">تصحيح التدريبات وحساب النقاط</button>
+                    <div id="book2-quiz-result" class="hidden mt-6 p-5 rounded-2xl text-center border-2"></div>
+                </div>
+            </div>
         </section>
+
 
         <!-- 3. GRAMMAR WORLD SECTION -->
         <section id="section-grammar" class="hidden space-y-8">
@@ -3262,6 +3279,7 @@
 
             // Load Stage 4 (Quiz)
             renderLessonQuiz(foundLesson.quiz);
+            renderBook2Quiz(foundLesson);
 
             switchStage(1);
             navigateTo('lesson-viewer');
@@ -3269,7 +3287,7 @@
 
         function switchStage(stageNum) {
             state.activeStage = stageNum;
-            for (let i = 1; i <= 4; i++) {
+            for (let i = 1; i <= 5; i++) {
                 const tab = document.getElementById(`stage-btn-${i}`);
                 const content = document.getElementById(`stage-content-${i}`);
                 if (i === stageNum) {
@@ -3280,6 +3298,94 @@
                     content.classList.add('hidden');
                 }
             }
+        }
+
+
+        /* BOOK 2 EXTRA TRAINING BANK — lesson-specific sets; independent of original quizzes */
+        const BOOK2_QUIZ_BANK = {
+            u1_l1: [
+                {q:"ما الهدف الذي بدأت سمر في تحديده؟",options:["أهدافها الشخصية", "شراء أشياء جديدة", "السفر فقط"],ans:0},
+                {q:"أي خطوة ساعدت سمر على تنظيم يومها؟",options:["تجاهل الوقت", "وضع خطة وتخصيص وقت للأنشطة", "ترك المهام للآخرين"],ans:1},
+                {q:"ما الذي أدركته سمر عن تطوير الذات؟",options:["أنه يحدث في يوم واحد", "أنه رحلة مستمرة تحتاج إلى صبر واجتهاد", "أنه لا يحتاج إلى أهداف"],ans:1},
+                {q:"أي وسيلة استخدمتها سمر لتنمية مهاراتها؟",options:["قراءة الكتب", "إهمال التعلم", "تجنب التدريب"],ans:0},
+                {q:"متى كانت سمر تراجع ما أنجزته؟",options:["في نهاية كل يوم", "مرة كل سنة", "قبل بدء أي هدف فقط"],ans:0}
+            ],
+            u1_l2: [
+                {q:"ما الكنز الذي يتناوله الدرس؟",options:["المال", "الوقت", "المجوهرات"],ans:1},
+                {q:"لماذا يحتاج الطالب إلى التوازن؟",options:["لإلغاء الراحة", "للتوازن بين الدراسة والراحة وتحسين الإنجاز", "لزيادة التشتت"],ans:1},
+                {q:"ما معنى التشتت؟",options:["تركيز كامل", "انشغال العقل وضعف التركيز", "تنظيم الوقت"],ans:1},
+                {q:"كلمة (الكتاب) معرفة لأنها...",options:["فعل", "دخلت عليها أل", "جمع"],ans:1},
+                {q:"ما الفكرة المناسبة للدرس؟",options:["إدارة الوقت بحكمة", "إضاعة الوقت", "العمل دون راحة"],ans:0}
+            ],
+            u1_l3: [
+                {q:"ما المهارة التي يناقشها درس اصنع قرارك؟",options:["اتخاذ القرار", "حفظ الأشياء فقط", "التسوق"],ans:0},
+                {q:"قبل اتخاذ القرار، من الأفضل أن...",options:["نتجاهل البدائل", "نفكر في البدائل ونتائجها", "نتسرع"],ans:1},
+                {q:"معنى (عواقبها) هو...",options:["نتائجها وآثارها", "أسماؤها", "بدايتها فقط"],ans:0},
+                {q:"أي كلمة من الآتي اسم علم؟",options:["هذا", "مصر", "الذي"],ans:1},
+                {q:"اتخاذ القرار السليم يتطلب...",options:["التفكير وعدم التسرع", "تقديم الأعذار دائمًا", "عدم تحمل النتائج"],ans:0}
+            ],
+            u1_l4: [
+                {q:"من شاعر نص (إلى الشباب) في المنهج؟",options:["إبراهيم ناجي", "أحمد شوقي", "حافظ إبراهيم"],ans:0},
+                {q:"ما الدعوة الأساسية في النص؟",options:["الكسل", "العمل والتكاتف والإصلاح", "الابتعاد عن الوطن"],ans:1},
+                {q:"معنى (يبغي) في النص هو...",options:["يطلب", "يبتعد", "يخفي"],ans:0},
+                {q:"ماذا تعني (هبة)؟",options:["عطاء", "عقوبة", "خصومة"],ans:0},
+                {q:"يرشد النص الشباب إلى...",options:["التعاون والسعي", "التوقف عن العمل", "عدم الاهتمام"],ans:0}
+            ],
+            u2_l1: [
+                {q:"اختر السلوك الذي يعبر عن النجاح الحقيقي.",options:["الاستمرار في التعلم والعمل", "الاعتماد على الحظ", "تجنب المسؤولية"],ans:0},
+                {q:"من وسائل تطوير الذات...",options:["تحديد هدف واضح", "ترك التخطيط", "إهمال الوقت"],ans:0},
+                {q:"أي صفة تدعم تحقيق الأهداف؟",options:["المثابرة", "التسويف", "الإهمال"],ans:0},
+                {q:"الفكرة العامة لدرس النجاح تدور حول...",options:["الصفات والعمل للوصول إلى النجاح", "الراحة فقط", "المال وحده"],ans:0},
+                {q:"التقييم الذاتي يفيد في...",options:["معرفة ما تحقق وتحسين الأداء", "نسيان الأهداف", "تجنب التعلم"],ans:0}
+            ],
+            u2_l2: [
+                {q:"ما أثر الكلمات في الآخرين؟",options:["قد تؤثر في مشاعرهم وتصرفاتهم", "لا أثر لها", "تستخدم للأرقام فقط"],ans:0},
+                {q:"أي اختيار يعبر عن قوة الكلمة الطيبة؟",options:["تشجيع شخص على المحاولة", "السخرية من الآخرين", "إحباط زميل"],ans:0},
+                {q:"قبل أن نتحدث، الأفضل أن...",options:["نفكر في أثر كلامنا", "نقول أي شيء", "نقاطع الجميع"],ans:0},
+                {q:"الكلمة المسؤولة تكون...",options:["مهذبة ومناسبة", "جارحة", "مضللة"],ans:0},
+                {q:"من موضوع الدرس (قوة الكلمات) نتعلم...",options:["حسن اختيار ألفاظنا", "أن الكلمات لا تهم", "أن نتجنب التواصل"],ans:0}
+            ],
+            u2_l3: [
+                {q:"ما الذي يدعم القوة والنجاح؟",options:["العزيمة والعمل والاجتهاد", "الاستسلام", "تضييع الوقت"],ans:0},
+                {q:"أي سلوك يساعد على تحقيق النجاح؟",options:["الاستمرار في المحاولة", "ترك الأهداف", "التسويف"],ans:0},
+                {q:"التخطيط الجيد يساعد على...",options:["تنظيم الجهد نحو الهدف", "إضاعة الوقت", "تجنب المسؤولية"],ans:0},
+                {q:"عند مواجهة صعوبة، الأفضل...",options:["التعلم منها ومواصلة السعي", "التوقف مباشرة", "إلقاء اللوم"],ans:0},
+                {q:"الفكرة العامة للدرس تتصل بـ...",options:["أسباب القوة والنجاح", "الراحة دون عمل", "الاعتماد على الحظ"],ans:0}
+            ],
+            u2_l4: [
+                {q:"ما نوع نص (بناة المجد)؟",options:["نص شعري", "نص إرشادي", "قصة قصيرة"],ans:0},
+                {q:"ما الفكرة التي يوحي بها عنوان (بناة المجد)؟",options:["أن المجد يُبنى بالعمل", "أن المجد يأتي بلا جهد", "أن نتجنب المشاركة"],ans:0},
+                {q:"من القيم التي يناسبها عنوان النص...",options:["العزيمة والتعاون", "الكسل", "التخاذل"],ans:0},
+                {q:"الشعر قد يستخدم...",options:["صورًا وتعبيرات مؤثرة", "أرقامًا فقط", "تعليمات تشغيل"],ans:0},
+                {q:"كلمة (بناة) تشير إلى...",options:["الذين يبنون ويعمرون", "الذين يهدمون", "المتفرجين"],ans:0}
+            ]
+        };
+
+        function renderBook2Quiz(lesson) {
+            const wrap = document.getElementById('book2-quiz-container');
+            const result = document.getElementById('book2-quiz-result');
+            result.classList.add('hidden'); result.innerHTML = '';
+            let bank = BOOK2_QUIZ_BANK[lesson.id];
+            if (!bank) {
+                const source = (lesson.exercises || []).concat(lesson.quiz || []);
+                bank = source.slice(0, 5).map(q => ({q:q.q, options:q.options, ans:q.ans}));
+            }
+            wrap.innerHTML = '';
+            document.getElementById('book2-quiz-count').textContent = `${bank.length} أسئلة لهذا الدرس`;
+            bank.forEach((q,i) => {
+                const block=document.createElement('div');
+                block.className='p-5 bg-slate-50 rounded-2xl border border-slate-200 space-y-3';
+                block.innerHTML=`<p class="font-bold text-brand-dark">${i+1}. ${q.q}</p><div class="space-y-2">${q.options.map((opt,j)=>`<label class="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100"><input type="radio" name="book2q_${i}" value="${j}" required><span class="text-sm font-bold text-slate-700">${opt}</span></label>`).join('')}</div>`;
+                wrap.appendChild(block);
+            });
+        }
+        function submitBook2Quiz() {
+            const lesson=state.activeLesson; if(!lesson) return;
+            const bank=BOOK2_QUIZ_BANK[lesson.id] || (lesson.exercises||[]).concat(lesson.quiz||[]).slice(0,5);
+            let score=0; bank.forEach((q,i)=>{const chosen=document.querySelector(`input[name="book2q_${i}"]:checked`); if(chosen&&Number(chosen.value)===q.ans) score++;});
+            const pct=Math.round(score/bank.length*100); const box=document.getElementById('book2-quiz-result'); box.classList.remove('hidden');
+            if(pct>=60){box.className='mt-6 p-5 rounded-2xl text-center border-2 bg-emerald-50 border-emerald-300 text-emerald-900'; box.innerHTML=`<h4 class="text-xl font-black">أحسنت! ${pct}% 🎉</h4><p>إجابات صحيحة: ${score} من ${bank.length}</p><p>حصلت على 20 XP لمجهودك!</p>`; addXP(20);}
+            else {box.className='mt-6 p-5 rounded-2xl text-center border-2 bg-amber-50 border-amber-300 text-amber-900'; box.innerHTML=`<h4 class="text-xl font-black">نتيجتك ${pct}% — حاول مرة أخرى 💪</h4><p>إجابات صحيحة: ${score} من ${bank.length}</p>`;}
         }
 
         /* ==========================================================================
