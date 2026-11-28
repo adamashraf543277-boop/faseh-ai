@@ -165,18 +165,26 @@
         }
 
 
-        /* Compact homepage hero banner redesign */
-        .faseeh-hero-compact .relative.z-10.grid { gap: 1.5rem !important; }
-        .faseeh-hero-compact h1 { font-size: clamp(1.7rem, 4vw, 3.25rem) !important; line-height: 1.25 !important; margin-bottom: .8rem !important; }
-        .faseeh-hero-compact p { font-size: clamp(.92rem, 1.2vw, 1.05rem) !important; line-height: 1.75 !important; margin-bottom: 1.1rem !important; }
-        .faseeh-hero-compact .inline-flex { margin-bottom: .8rem !important; padding: .45rem .8rem !important; }
-        .faseeh-hero-compact button { padding: .8rem 1.15rem !important; border-radius: .95rem !important; }
-        .faseeh-hero-compact .faseeh-hero-watermark { font-size: clamp(2.5rem, 6vw, 5rem) !important; }
+        /* REAL compact hero override: stronger specificity than utility classes */
+        body .faseeh-hero-compact { padding: 1.25rem 1.5rem !important; border-radius: 1.25rem !important; min-height: 0 !important; }
+        body .faseeh-hero-compact > .absolute.-left-16,
+        body .faseeh-hero-compact > .absolute.-left-8,
+        body .faseeh-hero-compact .faseeh-hero-watermark { display: none !important; }
+        body .faseeh-hero-compact .relative.z-10.grid { gap: 1rem !important; align-items: center !important; }
+        body .faseeh-hero-compact h1 { font-size: clamp(1.35rem, 2.5vw, 2.15rem) !important; line-height: 1.35 !important; margin: 0 0 .55rem !important; }
+        body .faseeh-hero-compact h1 br { display: none !important; }
+        body .faseeh-hero-compact p { font-size: .92rem !important; line-height: 1.6 !important; margin: 0 0 .75rem !important; }
+        body .faseeh-hero-compact .inline-flex { margin: 0 0 .55rem !important; padding: .35rem .7rem !important; }
+        body .faseeh-hero-compact button { padding: .65rem 1rem !important; border-radius: .8rem !important; }
+        body .faseeh-hero-compact .grid.grid-cols-2.gap-3.max-w-lg { gap: .6rem !important; }
+        body .faseeh-hero-compact .grid.grid-cols-2.gap-3.max-w-lg > div { padding: .8rem !important; border-radius: .9rem !important; transform: none !important; }
+        body .faseeh-hero-compact .grid.grid-cols-2.gap-3.max-w-lg > div .text-3xl { font-size: 1.35rem !important; margin-bottom: .35rem !important; }
+        body .faseeh-hero-compact .grid.grid-cols-2.gap-3.max-w-lg > div .text-2xl { font-size: 1.05rem !important; line-height: 1.4 !important; }
         @media (max-width: 640px) {
-            .faseeh-hero-compact { padding: 1.1rem !important; border-radius: 1.1rem !important; }
-            .faseeh-hero-compact .relative.z-10.grid { grid-template-columns: 1fr !important; }
-            .faseeh-hero-compact h1 { font-size: 1.7rem !important; }
-            .faseeh-hero-compact p { font-size: .9rem !important; }
+            body .faseeh-hero-compact { padding: 1rem !important; }
+            body .faseeh-hero-compact .relative.z-10.grid { grid-template-columns: 1fr !important; }
+            body .faseeh-hero-compact h1 { font-size: 1.45rem !important; }
+            body .faseeh-hero-compact p { font-size: .86rem !important; }
         }
     </style>
 </head>
