@@ -216,6 +216,7 @@
                     <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
                         <i class="fa-solid fa-trophy"></i> إنجازاتي
                     </button>
+                    <button onclick="navigateTo('admin')" id="nav-admin" class="nav-btn hidden px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-black">🛡️ Admin</button>
                     <button onclick="navigateTo('account')" id="nav-account" class="nav-btn px-3 py-2 rounded-xl transition flex items-center gap-2 hover:bg-brand-emerald hover:text-brand-gold text-emerald-100">
                         <i class="fa-solid fa-user-circle"></i> حسابي
                     </button>
@@ -1119,6 +1120,22 @@
                 <div class="bg-white border rounded-3xl p-6 space-y-4"><h3 class="text-xl font-black text-brand-dark">إدارة درجات الشهر</h3><p class="text-sm text-slate-500">حدد الطالب والدرجة وموعد ظهورها. ستظل الدرجة مخفية عن الطالب حتى الموعد المحدد.</p><div class="grid md:grid-cols-2 gap-3"><select id="teacher-grade-class" onchange="loadGradeStudentOptions()" class="border rounded-xl px-4 py-3"><option value="">اختر الفصل</option></select><select id="teacher-grade-student" class="border rounded-xl px-4 py-3"><option value="">اختر الطالب</option></select><input id="teacher-grade-month" placeholder="الشهر، مثل نوفمبر" class="border rounded-xl px-4 py-3"><input id="teacher-grade-title" placeholder="اسم التقييم" class="border rounded-xl px-4 py-3"><input id="teacher-grade-score" type="number" min="0" step="0.1" placeholder="الدرجة" class="border rounded-xl px-4 py-3"><input id="teacher-grade-max" type="number" min="1" step="0.1" value="20" placeholder="من كام" class="border rounded-xl px-4 py-3"><label class="text-sm md:col-span-2">موعد ظهور الدرجة<input id="teacher-grade-reveal" type="datetime-local" class="w-full border rounded-xl px-4 py-3 mt-1"></label></div><button onclick="saveFaseehMonthlyGrade()" class="w-full gold-gradient rounded-xl py-3 font-black text-brand-dark">حفظ وجدولة إعلان الدرجة</button><p id="teacher-grade-message" class="text-sm"></p><div class="border-t pt-3"><h4 class="font-black mb-2">درجات الفصل</h4><div id="teacher-monthly-grade-list" class="space-y-2">اختر فصلًا.</div></div></div>
                 <div class="bg-white border rounded-3xl p-6"><h3 class="text-xl font-black text-brand-dark mb-4">تنبيهات ونشاط الطلاب المباشر</h3><div id="teacher-notification-list" class="space-y-3"><p class="text-sm text-slate-500">ستظهر هنا إشعارات بدء الألعاب وإنهائها ونتائج الاختبارات.</p></div></div>
             </div>
+        </section>
+
+        <section id="section-admin" class="hidden space-y-6">
+          <div class="rounded-3xl p-6 text-white emerald-gradient border border-brand-gold/40 shadow-xl flex flex-wrap items-center justify-between gap-4"><div><p class="text-amber-300 font-bold">FASEEH AI • SUPER ADMIN</p><h2 class="text-3xl font-black mt-2">لوحة الإدارة المركزية</h2><p class="text-emerald-100 mt-2">نظرة شاملة على المنصة</p></div><button onclick="faseehAdminRefresh()" class="bg-amber-400 text-slate-900 px-4 py-2 rounded-xl font-bold">🔄 تحديث</button></div>
+          <p id="faseeh-admin-msg" class="text-center text-sm font-bold"></p>
+          <div id="faseeh-admin-stats" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="bg-white border rounded-2xl p-4"><h3 class="font-black mb-2">👥 الطلاب</h3><div id="faseeh-admin-students" class="max-h-96 overflow-auto text-sm"></div></div>
+            <div class="bg-white border rounded-2xl p-4"><h3 class="font-black mb-2">👨‍🏫 المعلمون</h3><div id="faseeh-admin-teachers" class="max-h-96 overflow-auto text-sm"></div></div>
+            <div class="bg-white border rounded-2xl p-4"><h3 class="font-black mb-2">🏫 الفصول</h3><div id="faseeh-admin-classes" class="max-h-96 overflow-auto text-sm"></div></div>
+            <div class="bg-white border rounded-2xl p-4"><h3 class="font-black mb-2">📚 الواجبات</h3><div id="faseeh-admin-assignments" class="max-h-96 overflow-auto text-sm"></div></div>
+            <div class="bg-white border rounded-2xl p-4"><h3 class="font-black mb-2">📝 الدرجات الشهرية</h3><div id="faseeh-admin-grades" class="max-h-96 overflow-auto text-sm"></div></div>
+            <div class="bg-white border rounded-2xl p-4"><h3 class="font-black mb-2">🔔 التنبيهات</h3><div id="faseeh-admin-alerts" class="max-h-96 overflow-auto text-sm"></div></div>
+            <div class="bg-white border rounded-2xl p-4"><h3 class="font-black mb-2">📨 تسليمات الواجبات</h3><div id="faseeh-admin-submissions" class="max-h-96 overflow-auto text-sm"></div></div>
+            <div class="bg-white border rounded-2xl p-4"><h3 class="font-black mb-2">📈 نشاط الطلاب</h3><div id="faseeh-admin-activity" class="max-h-96 overflow-auto text-sm"></div></div>
+          </div>
         </section>
 
     </main>
@@ -3414,7 +3431,7 @@
             }
 
             state.currentSection = sectionId;
-            const sections = ['home', 'units', 'lesson-viewer', 'grammar', 'teacher', 'classes', 'games', 'exams', 'dashboard', 'leaderboard', 'profile', 'account'];
+            const sections = ['home', 'units', 'lesson-viewer', 'grammar', 'teacher', 'classes', 'games', 'exams', 'dashboard', 'leaderboard', 'profile', 'account', 'admin'];
             sections.forEach(s => {
                 const el = document.getElementById(`section-${s}`);
                 if (el) el.classList.add('hidden');
@@ -3425,6 +3442,7 @@
             if (sectionId === 'leaderboard') loadFaseehLeaderboard();
             if (sectionId === 'profile') renderStudentProfile();
             if (sectionId === 'classes') loadFaseehClassroom();
+            if (sectionId === 'admin') faseehAdminRefresh();
 
             // Scroll top smooth
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5132,6 +5150,40 @@ restoreFaseehHistory();
                 closeAdminModal();
             }
         }
-    </script>
+    
+        // Protected Super Admin console
+        const FASEEH_ADMIN_EMAIL='adamashraf543277@gmail.com';
+        async function faseehAdminCheck(){
+          const btn=document.getElementById('nav-admin'); if(btn) btn.classList.add('hidden');
+          if(!faseehSupabase||!faseehCurrentUser||(faseehCurrentUser.email||'').toLowerCase()!==FASEEH_ADMIN_EMAIL)return false;
+          const {data,error}=await faseehSupabase.from('faseeh_admin_users').select('user_id').eq('user_id',faseehCurrentUser.id).maybeSingle();
+          if(error){console.warn('Admin allowlist lookup:',error.message);return false;}
+          const ok=Boolean(data);if(btn)btn.classList.toggle('hidden',!ok);return ok;
+        }
+        function faseehAdminNotice(t,err=false){const el=document.getElementById('faseeh-admin-msg');if(el){el.textContent=t;el.className='text-center text-sm font-bold '+(err?'text-red-600':'text-emerald-700');}}
+        function faseehAdminStat(title,value,emoji){return `<div class=\"bg-white border rounded-2xl p-4 shadow-sm\"><div class=\"text-slate-500 font-bold text-sm\">${emoji} ${title}</div><div class=\"text-3xl font-black text-emerald-900 mt-1\">${value}</div></div>`;}
+        function faseehAdminRows(list,render){return list&&list.length?list.map(render).join(''):'<p class=\"text-slate-500\">لا توجد سجلات.</p>'; }
+        async function faseehAdminRefresh(){
+          if(!await faseehAdminCheck()){faseehAdminNotice('غير مسموح: لوحة الإدارة للحساب المعتمد فقط.',true);return;}
+          faseehAdminNotice('جارٍ تحميل البيانات...');
+          const fetchTable=async(table,cols)=>{const q=await faseehSupabase.from(table).select(cols).limit(500);if(q.error){console.warn('Admin table',table,q.error.message);return null;}return q.data||[];};
+          const [profiles,classes,members,assignments,grades,alerts,submissions,activity]=await Promise.all([
+            fetchTable('student_profiles','id,display_name,grade,xp,level,account_role'),fetchTable('faseeh_classes','id,class_name,class_code,teacher_id'),fetchTable('faseeh_class_members','class_id,student_id'),fetchTable('faseeh_assignments','id,title,class_id,assignment_type,due_at'),fetchTable('faseeh_monthly_grades','id,student_id,month_label,assessment_title,score,max_score,reveal_at,class_id'),fetchTable('faseeh_notifications','id,title,body,created_at,recipient_user_id'),fetchTable('faseeh_assignment_submissions','assignment_id,student_id,status,score,submitted_at'),fetchTable('faseeh_activity_events','student_id,event_type,detail,score,created_at')]);
+          if(!profiles){faseehAdminNotice('تعذر تحميل ملفات المستخدمين. تحقق من SQL الإدارة.',true);return;}
+          const stu=profiles.filter(p=>p.account_role!=='teacher'),teach=profiles.filter(p=>p.account_role==='teacher');
+          const stats=document.getElementById('faseeh-admin-stats');stats.innerHTML=faseehAdminStat('طلاب',stu.length,'👥')+faseehAdminStat('معلمين',teach.length,'👨‍🏫')+faseehAdminStat('فصول',classes?.length??'—','🏫')+faseehAdminStat('واجبات',assignments?.length??'—','📚');
+          document.getElementById('faseeh-admin-students').innerHTML=faseehAdminRows(stu,p=>`<div class=\"border-b py-2\"><b>${faseehEscape(p.display_name||'بدون اسم')}</b><div class=\"text-slate-500\">XP ${p.xp||0} • Level ${p.level||1} • ${faseehEscape(p.grade||'')}</div></div>`);
+          document.getElementById('faseeh-admin-teachers').innerHTML=faseehAdminRows(teach,p=>`<div class=\"border-b py-2\"><b>${faseehEscape(p.display_name||'بدون اسم')}</b></div>`);
+          document.getElementById('faseeh-admin-classes').innerHTML=faseehAdminRows(classes,c=>`<div class=\"border-b py-2\"><b>${faseehEscape(c.class_name||'فصل')}</b><div class=\"text-slate-500\">Code: ${faseehEscape(c.class_code||'—')} • ${members?members.filter(m=>m.class_id===c.id).length:'—'} طالب</div></div>`);
+          document.getElementById('faseeh-admin-assignments').innerHTML=faseehAdminRows(assignments,a=>`<div class=\"border-b py-2\"><b>${faseehEscape(a.title||'واجب')}</b><div class=\"text-slate-500\">${faseehEscape(a.assignment_type||'')} ${a.due_at?new Date(a.due_at).toLocaleString('ar-EG'):''}</div></div>`);
+          document.getElementById('faseeh-admin-grades').innerHTML=faseehAdminRows(grades,g=>`<div class=\"border-b py-2\"><b>${faseehEscape(g.assessment_title||'تقييم')}</b> ${faseehEscape(g.month_label||'')}<div>${g.score}/${g.max_score} • ${g.reveal_at?new Date(g.reveal_at).toLocaleString('ar-EG'):''}</div></div>`);
+          document.getElementById('faseeh-admin-alerts').innerHTML=faseehAdminRows(alerts,n=>`<div class=\"border-b py-2\"><b>${faseehEscape(n.title||'تنبيه')}</b><div>${faseehEscape(n.body||'')}</div><small>${n.created_at?new Date(n.created_at).toLocaleString('ar-EG'):''}</small></div>`);
+          document.getElementById('faseeh-admin-submissions').innerHTML=faseehAdminRows(submissions,sub=>`<div class=\"border-b py-2\><b>${faseehEscape(sub.status||'تسليم')}</b><div>Score: ${sub.score??'—'} • ${sub.submitted_at?new Date(sub.submitted_at).toLocaleString('ar-EG'):''}</div></div>`);
+          document.getElementById('faseeh-admin-activity').innerHTML=faseehAdminRows(activity,ev=>`<div class=\"border-b py-2\><b>${faseehEscape(ev.event_type||'نشاط')}</b><div>${faseehEscape(ev.detail||'')} • Score: ${ev.score??'—'}</div><small>${ev.created_at?new Date(ev.created_at).toLocaleString('ar-EG'):''}</small></div>`);
+          faseehAdminNotice('تم تحديث البيانات. قد تظهر بعض القوائم فارغة إذا لم توجد سجلات أو لم تُفعّل صلاحيات القراءة بعد.');
+        }
+        // Poll allowlist status after login changes to reveal the Admin entry.
+        setInterval(()=>{if(faseehCurrentUser)faseehAdminCheck();},7000);
+</script>
 </body>
 </html>
