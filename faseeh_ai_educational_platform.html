@@ -81,21 +81,24 @@
             transform: rotateY(180deg);
         }
 
-        /* Custom Scrollbar */
+        /* Custom Scrollbar — Faseeh gold */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f1f1;
+            background: #0f382c;
+            border-radius: 8px;
         }
         ::-webkit-scrollbar-thumb {
-            background: #134e3a;
-            border-radius: 4px;
+            background: linear-gradient(135deg, #d4af37 0%, #f39c12 100%);
+            border: 1px solid #0f382c;
+            border-radius: 8px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #0f382c;
+            background: #f6c445;
         }
+        * { scrollbar-color: #d4af37 #0f382c; scrollbar-width: thin; }
 
         .gold-gradient {
             background: linear-gradient(135deg, #d4af37 0%, #f39c12 100%);
