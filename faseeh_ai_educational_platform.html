@@ -186,6 +186,22 @@
             body .faseeh-hero-compact h1 { font-size: 1.45rem !important; }
             body .faseeh-hero-compact p { font-size: .86rem !important; }
         }
+
+        /* Actual navbar fix: compact layout, no clipping, scrollable links */
+        @media (min-width: 768px) {
+            header > div.max-w-7xl > div.flex.items-center.justify-between { height: 4.25rem !important; gap: .65rem !important; }
+            header > div.max-w-7xl > div.flex.items-center.justify-between > div:first-child { flex: 0 0 auto !important; min-width: max-content !important; }
+            header nav.hidden.md\:flex { flex: 1 1 auto !important; min-width: 0 !important; overflow-x: auto !important; overflow-y: visible !important; justify-content: center !important; scrollbar-width: thin; }
+            header nav.hidden.md\:flex > button { flex: 0 0 auto !important; white-space: nowrap !important; padding: .45rem .55rem !important; font-size: .78rem !important; gap: .35rem !important; }
+            header > div.max-w-7xl > div.flex.items-center.justify-between > div.hidden.lg\:flex { flex: 0 0 auto !important; gap: .5rem !important; }
+            header > div.max-w-7xl > div.flex.items-center.justify-between > div.hidden.lg\:flex button { padding: .4rem .55rem !important; }
+            header .w-12.h-12.rounded-2xl.gold-gradient { width: 2.65rem !important; height: 2.65rem !important; flex: 0 0 2.65rem !important; }
+            header span.text-2xl.font-black.tracking-wide { font-size: 1.15rem !important; line-height: 1.35 !important; white-space: nowrap !important; }
+            header p.text-xs.text-emerald-200 { font-size: .65rem !important; line-height: 1.3 !important; white-space: nowrap !important; }
+        }
+        header nav { overscroll-behavior-x: contain; }
+        header nav > button { white-space: nowrap; }
+        header .cursor-pointer { overflow: visible !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-brand-gold selection:text-brand-dark">
@@ -201,7 +217,7 @@
                         <i class="fa-solid font-black">ف</i>
                     </div>
                     <div>
-                        <span class="text-2xl font-black tracking-wide text-white">فصِيح <span class="text-brand-gold font-bold text-sm bg-brand-emerald px-2 py-0.5 rounded-full border border-brand-gold/30">AI</span></span>
+                        <span class="text-2xl font-black tracking-wide text-white">فصيح <span class="text-brand-gold font-bold text-sm bg-brand-emerald px-2 py-0.5 rounded-full border border-brand-gold/30">AI</span></span>
                         <p class="text-xs text-emerald-200">اللغة العربية - الصف السادس الابتدائي</p>
                     </div>
                 </div>
