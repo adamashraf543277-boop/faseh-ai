@@ -164,6 +164,20 @@
             font-size: 14px;
         }
 
+
+        /* Compact homepage hero banner redesign */
+        .faseeh-hero-compact .relative.z-10.grid { gap: 1.5rem !important; }
+        .faseeh-hero-compact h1 { font-size: clamp(1.7rem, 4vw, 3.25rem) !important; line-height: 1.25 !important; margin-bottom: .8rem !important; }
+        .faseeh-hero-compact p { font-size: clamp(.92rem, 1.2vw, 1.05rem) !important; line-height: 1.75 !important; margin-bottom: 1.1rem !important; }
+        .faseeh-hero-compact .inline-flex { margin-bottom: .8rem !important; padding: .45rem .8rem !important; }
+        .faseeh-hero-compact button { padding: .8rem 1.15rem !important; border-radius: .95rem !important; }
+        .faseeh-hero-compact .faseeh-hero-watermark { font-size: clamp(2.5rem, 6vw, 5rem) !important; }
+        @media (max-width: 640px) {
+            .faseeh-hero-compact { padding: 1.1rem !important; border-radius: 1.1rem !important; }
+            .faseeh-hero-compact .relative.z-10.grid { grid-template-columns: 1fr !important; }
+            .faseeh-hero-compact h1 { font-size: 1.7rem !important; }
+            .faseeh-hero-compact p { font-size: .9rem !important; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-brand-gold selection:text-brand-dark">
@@ -288,10 +302,10 @@
 
         <!-- 1. HOMEPAGE SECTION — redesigned; existing game logic and other sections untouched -->
         <section id="section-home" class="space-y-12">
-            <div class="relative overflow-hidden rounded-[2rem] emerald-gradient text-white p-7 sm:p-12 shadow-2xl border border-brand-gold/40">
+            <div class="faseeh-hero-compact relative overflow-hidden rounded-[1.5rem] emerald-gradient text-white p-5 sm:p-7 shadow-xl border border-brand-gold/30">
                 <div class="absolute -left-16 -top-14 w-72 h-72 rounded-full border border-brand-gold/20"></div>
                 <div class="absolute -left-8 -top-8 w-52 h-52 rounded-full border border-brand-gold/20"></div>
-                <div class="absolute left-8 bottom-6 opacity-10 text-8xl sm:text-9xl font-black select-none">فصيح</div>
+                <div class="faseeh-hero-watermark absolute left-6 bottom-3 opacity-[0.06] text-6xl font-black select-none pointer-events-none">فصيح</div>
                 <div class="absolute right-0 top-0 h-full w-2 gold-gradient"></div>
                 <div class="relative z-10 grid lg:grid-cols-[1.25fr_.75fr] gap-10 items-center">
                     <div class="max-w-3xl">
